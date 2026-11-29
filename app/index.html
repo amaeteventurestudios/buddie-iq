@@ -12,6 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app/app.css">
+<script src="/app/vendor/echarts.min.js" defer></script>
 <script type="module" src="/app/app.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <nav class="nav" aria-label="Platform">
       <a href="#portfolio" data-view="portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Portfolio</a>
       <a href="#building" data-view="building"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Buildings</a>
-      <a href="#route" data-view="route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Today's route<span class="count" id="nav-count">0</span></a>
+      <a href="#route" data-view="route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Today's route<span class="count" data-count>0</span></a>
       <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Reports</a>
       <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 15.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Devices</a>
     </nav>
@@ -38,7 +39,7 @@
 
   <div class="main">
     <header class="top">
-      <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="m-brand" href="/" aria-label="Buddie IQ, back to the website"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 29V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 18c-6 0-9-4-9-10 6 0 9 4 9 10z" fill="currentColor"/><path d="M21 7.5a7 7 0 0 1 0 9M24.5 4.5a11.5 11.5 0 0 1 0 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
       <h1 id="view-title">Portfolio</h1>
       <span class="badge" title="All readings in this demo are simulated">Simulated data</span>
       <div class="clock">
@@ -57,6 +58,13 @@
     <main class="view" id="view" tabindex="-1"></main>
   </div>
 </div>
+<nav class="tabs" aria-label="Platform, phone">
+  <a href="#portfolio" data-view="portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Portfolio</span></a>
+  <a href="#building" data-view="building"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Buildings</span></a>
+  <a href="#route" data-view="route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Route</span><span class="count" data-count>0</span></a>
+  <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Reports</span></a>
+  <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 15.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Devices</span></a>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
