@@ -8,7 +8,12 @@ It is a static site with no build step and no runtime dependencies.
 |---|---|
 | Home page | `index.html`, `css/site.css`, `js/site.js` |
 | Platform demo (simulated readings) | `app/index.html`, `app/app.css`, `app/app.js` |
-| Renders, hero films, share image | `media/` |
+| Renders, films, share image | `media/` |
+| Probe cutaway frames (scroll-driven) | `media/cut/000.webp` to `095.webp` |
+| Moving hardware loops (three.js, `render/scene.html` in project files) and platform screen loops (recorded from `/app/`) | `media/loops/` |
+| Plant care clips and the office hero (Pexels) | `media/clips/`, sources in `media/clips/SOURCES.md` |
+| Charts in the demo (Apache ECharts 6.1.0, Apache 2.0) | `app/vendor/echarts.min.js`, licence and NOTICE beside it |
+| San Francisco map (DataSF neighborhoods via Click That 'Hood, MIT) | `app/vendor/sf.json` |
 | Font (Archivo, SIL Open Font License) | `fonts/` |
 
 ## Rules
@@ -25,4 +30,4 @@ Any static server works, for example `npx serve .` or `python3 -m http.server`, 
 
 ## Media
 
-The office film, the probe cutaway and the hub and extender stills are our own three.js renders. The demo screenshot in `media/app-*.webp` is taken from `/app/#building`.
+The office film, the probe cutaway frames and the hub and extender stills are our own three.js renders. The hero and the plant care reel are stock clips from Pexels (free licence, credited in the footer); they show plant care today and are never presented as our product or customers. The demo screenshot in `media/app-*.webp` is taken from `/app/#building`.

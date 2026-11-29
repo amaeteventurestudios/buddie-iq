@@ -32,9 +32,9 @@
     <span>Buddie <b>IQ</b></span>
   </a>
   <nav class="links" id="links" aria-label="Main">
-    <a href="#problem">Problem</a>
-    <a href="#system">System</a>
     <a href="#platform">Platform</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#system">Hardware</a>
     <a href="#how">How it works</a>
     <a href="#plans">Plans</a>
     <a href="/app/">Live demo</a>
@@ -47,56 +47,203 @@
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-h">
-    <video class="hero-film" id="hero-film" muted loop playsinline autoplay preload="metadata" poster="/media/hero-poster.webp" aria-label="Animation: an office floor seen from above. Plants stand in the lobby, between the desks and in the meeting room. Soft green rings pulse out from the hubs on the columns, and amber markers rise over the few plants that need water.">
-      <source src="/media/hero-m.mp4" type="video/mp4" media="(max-width: 760px) and (orientation: portrait)">
-      <source src="/media/hero.mp4" type="video/mp4">
+    <video class="hero-film" id="hero-film" muted loop playsinline autoplay preload="metadata" poster="/media/clips/hero-office.webp" aria-label="Video: an open-plan office out of focus, with pendant lights and people walking between the desks.">
+      <source src="/media/clips/hero-office-m.mp4" type="video/mp4" media="(max-width: 760px) and (orientation: portrait)">
+      <source src="/media/clips/hero-office.mp4" type="video/mp4">
     </video>
-    <div class="hero-copy">
-      <p class="eyebrow">For plant care companies and facility teams</p>
-      <h1 id="hero-h"><span>Every plant.</span> <span>Every floor.</span> <span class="g">No batteries.</span></h1>
-      <p class="lead">Buddie IQ senses the soil of every plant in every building you look after, so your team only visits the plants that need care.</p>
-      <div class="actions">
-        <a class="btn btn-leaf btn-big" href="#pilot">Start a pilot</a>
-        <a class="btn btn-quiet btn-big" href="/app/">See the live demo</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">For plant care companies and facility teams</p>
+        <h1 id="hero-h"><span>Every plant.</span> <span>Every floor.</span> <span class="g">No batteries.</span></h1>
+        <p class="lead">Buddie IQ senses the soil of every plant in every building you look after, so your team only visits the plants that need care.</p>
+        <div class="actions">
+          <a class="btn btn-leaf btn-big" href="#pilot">Start a pilot</a>
+          <a class="btn btn-quiet btn-big" href="/app/">Try the live platform</a>
+        </div>
+      </div>
+      <div class="hero-stage" aria-label="The Buddie IQ platform running">
+        <div class="device desk">
+          <div class="chrome"><i></i><i></i><i></i><span>buddieiq.com/app / portfolio</span></div>
+          <video muted loop playsinline autoplay preload="auto" poster="/media/loops/app-portfolio.webp" aria-label="Video: the Buddie IQ portfolio screen. A map of San Francisco shows six client buildings, and their health rings and trend lines update as simulated days pass.">
+            <source src="/media/loops/app-portfolio.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="device phone">
+          <video muted loop playsinline autoplay preload="auto" poster="/media/loops/app-route-m.webp" aria-label="Video: the route screen on a phone. The day's stops join up on the map, then the route is marked complete and every site turns green.">
+            <source src="/media/loops/app-route-m.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p class="stage-tag"><i></i>Live demo, simulated readings</p>
       </div>
     </div>
-    <dl class="legend" aria-label="What the animation shows">
-      <div><i></i><dt>Healthy</dt><dd>no visit needed</dd></div>
-      <div><i class="a"></i><dt>Needs care</dt><dd>on today's route</dd></div>
-      <div><i class="r"></i><dt>Hub</dt><dd>reads every probe</dd></div>
-    </dl>
+    <nav class="hero-jump" aria-label="On this page">
+      <a href="#platform"><b>Platform</b><span>Portfolio, buildings, routes, reports</span></a>
+      <a href="#solutions"><b>Solutions</b><span>Plant care, workplaces, growers</span></a>
+      <a href="#system"><b>Hardware</b><span>Probe, hub, extender</span></a>
+      <a href="#how"><b>How it works</b><span>A probe with no battery</span></a>
+    </nav>
   </section>
 
   <section class="statement" id="problem" aria-label="The problem">
-    <p class="eyebrow amber">The problem</p>
-    <p class="big" data-words>A plant care company looks after thousands of plants across hundreds of buildings. Today the only way to know which ones need water or feed is to send a technician to check every pot, on a fixed schedule, whether it needs it or not. <em>Buddie IQ tells you which plants need care before anyone leaves the van.</em></p>
-    <div class="facts">
-      <div class="fact" data-reveal><b>Every pot</b><p>A probe in each plant reads the soil around the clock. No batteries, no wires, nothing to charge.</p></div>
-      <div class="fact" data-reveal><b>One hub</b><p>Per floor, plugged into a wall outlet. It is the only thing you install.</p></div>
-      <div class="fact" data-reveal><b>One route</b><p>Each morning the platform builds the route: only the plants that need you.</p></div>
+    <video class="bg-film" muted loop playsinline preload="none" poster="/media/clips/care-palm.webp" data-lazy data-src="/media/clips/care-palm.mp4" aria-hidden="true"></video>
+    <div class="statement-in">
+      <p class="eyebrow amber">The problem</p>
+      <p class="big" data-words>A plant care company looks after thousands of plants across hundreds of buildings. Today the only way to know which ones need water or feed is to send a technician to check every pot, on a fixed schedule, whether it needs it or not. <em>Buddie IQ tells you which plants need care before anyone leaves the van.</em></p>
     </div>
   </section>
 
-  <section class="sec sec-alt zero" aria-labelledby="zero-h">
-    <div class="wrap zero-grid">
-      <div data-reveal>
-        <p class="eyebrow">Zero probe maintenance</p>
-        <h2 id="zero-h">No batteries. No wires. <span>Nothing to charge.</span></h2>
-        <p class="lead muted">Battery sensors trade one chore for another: someone still has to visit every pot to swap cells. A Buddie IQ probe has no battery at all. It wakes on the hub's signal, answers, and goes quiet again.</p>
-        <ul class="ticks">
-          <li><span><b>No batteries</b> in the pot, so no dead sensors and no battery rounds.</span></li>
-          <li><span><b>Sealed stake</b> with nothing to open, clean or replace.</span></li>
-          <li><span><b>Warranty included.</b> If a probe fails, we replace it.</span></li>
-          <li><span><b>One plug-in hub</b> per floor is the only thing you install.</span></li>
-        </ul>
-      </div>
-      <figure data-reveal>
-        <img src="/media/probe-1600.webp" srcset="/media/probe-800.webp 800w, /media/probe-1600.webp 1600w" sizes="(max-width: 1080px) 100vw, 50vw" width="1600" height="1200" alt="Cutaway of a potted plant showing the white Buddie IQ probe in the soil, its green cap at the surface and three small sensing chips along a printed line inside the stake" loading="lazy">
+  <section class="today" aria-labelledby="today-h">
+    <div class="wrap today-head">
+      <h2 id="today-h" data-reveal>Today, plant care runs on a calendar.</h2>
+      <p class="lead muted" data-reveal>Walk every floor. Check every pot. Water on Tuesday because it is Tuesday.</p>
+    </div>
+    <div class="reel">
+      <figure class="clip tall" data-clip>
+        <video muted loop playsinline preload="none" poster="/media/clips/care-aisle.webp" data-src="/media/clips/care-aisle.mp4" aria-label="Video: a worker checks potted plants along a long aisle, one by one."></video>
+        <figcaption>Walk every aisle</figcaption>
+      </figure>
+      <figure class="clip wide" data-clip>
+        <video muted loop playsinline preload="none" poster="/media/clips/care-mist.webp" data-src="/media/clips/care-mist.mp4" aria-label="Video: a hand mists the leaves of a plant with a glass spray bottle."></video>
+        <figcaption>Check every pot</figcaption>
+      </figure>
+      <figure class="clip tall" data-clip>
+        <video muted loop playsinline preload="none" poster="/media/clips/care-water.webp" data-src="/media/clips/care-water.mp4" aria-label="Video: a hand waters a pothos in a clay pot."></video>
+        <figcaption>Water it, needed or not</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="sec" id="system" aria-labelledby="system-h">
+  <section class="floorfilm" aria-labelledby="ff-h">
+    <div class="ff-frame" data-grow>
+      <video class="ff-film" id="floor-film" muted loop playsinline preload="none" poster="/media/hero-poster.webp" aria-label="Animation: an office floor seen from above. Plants stand in the lobby, between the desks and in the meeting room. Soft green rings pulse out from the hubs on the columns, and amber markers rise over the few plants that need water.">
+        <source data-src="/media/hero-m.mp4" type="video/mp4" media="(max-width: 760px) and (orientation: portrait)">
+        <source data-src="/media/hero.mp4" type="video/mp4">
+      </video>
+      <div class="ff-copy">
+        <h2 id="ff-h" data-reveal>With Buddie IQ, every floor reports in.</h2>
+        <p class="lead" data-reveal>Green needs nothing. Amber is on today's route. Nobody walks a floor to find out.</p>
+      </div>
+      <dl class="legend" aria-label="What the animation shows">
+        <div><i></i><dt>Healthy</dt><dd>no visit needed</dd></div>
+        <div><i class="a"></i><dt>Needs care</dt><dd>on today's route</dd></div>
+        <div><i class="r"></i><dt>Hub</dt><dd>reads every probe</dd></div>
+      </dl>
+    </div>
+    <div class="wrap">
+      <div class="facts">
+        <div class="fact" data-reveal><b>Every pot</b><p>A probe in each plant reads the soil around the clock. No batteries, no wires, nothing to charge.</p></div>
+        <div class="fact" data-reveal><b>One hub</b><p>Per floor, plugged into a wall outlet. It is the only thing you install.</p></div>
+        <div class="fact" data-reveal><b>One route</b><p>Each morning the platform builds the route: only the plants that need you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="platform aura" id="platform" aria-labelledby="platform-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow" data-reveal>The platform</p>
+          <h2 id="platform-h" data-reveal>What your team runs on.</h2>
+        </div>
+        <p data-reveal>Every plant, in every building, on one screen. It turns soil readings into the day's work and the month's proof. Here it is running.</p>
+      </div>
+      <div class="pf" data-pf>
+        <div class="pf-tabs" role="tablist" aria-label="Platform screens">
+          <button role="tab" aria-selected="true" aria-controls="pf-stage" data-i="0"><b>Portfolio</b><span>Every client site</span><i></i></button>
+          <button role="tab" aria-selected="false" aria-controls="pf-stage" data-i="1"><b>Buildings</b><span>Floor by floor</span><i></i></button>
+          <button role="tab" aria-selected="false" aria-controls="pf-stage" data-i="2"><b>Today's route</b><span>Only what needs you</span><i></i></button>
+          <button role="tab" aria-selected="false" aria-controls="pf-stage" data-i="3"><b>Reports</b><span>Proof of care</span><i></i></button>
+          <button role="tab" aria-selected="false" aria-controls="pf-stage" data-i="4"><b>Devices</b><span>The network</span><i></i></button>
+        </div>
+        <div class="pf-body">
+          <div class="device desk pf-stage" id="pf-stage" role="tabpanel" data-reveal>
+            <div class="chrome"><i></i><i></i><i></i><span data-pf-url>buddieiq.com/app / portfolio</span></div>
+            <div class="pf-films">
+              <video class="on" muted playsinline preload="none" poster="/media/loops/app-portfolio.webp" data-src="/media/loops/app-portfolio.mp4" aria-label="Video: the portfolio. Six client buildings on a map of San Francisco, each with a health ring and a 30-day trend."></video>
+              <video muted playsinline preload="none" poster="/media/loops/app-building.webp" data-src="/media/loops/app-building.mp4" aria-label="Video: a building in 3D, floor by floor. Selecting a floor shows its plan, and selecting a plant shows its soil history and forecast."></video>
+              <video muted playsinline preload="none" poster="/media/loops/app-route.webp" data-src="/media/loops/app-route.mp4" aria-label="Video: today's route. Stops join up across the city in order, then the route is marked complete and every site turns green."></video>
+              <video muted playsinline preload="none" poster="/media/loops/app-reports.webp" data-src="/media/loops/app-reports.mp4" aria-label="Video: a monthly proof-of-care report with a health score, soil moisture over time, care by day and the plants to watch."></video>
+              <video muted playsinline preload="none" poster="/media/loops/app-devices.webp" data-src="/media/loops/app-devices.mp4" aria-label="Video: the device network. Sites, hubs, extenders and every probe drawn as a living graph."></video>
+            </div>
+          </div>
+          <div class="pf-copy" aria-live="polite">
+            <article class="on"><h3>Portfolio</h3><p>Every client site on a map, with how many plants are healthy right now and where the next visit is due.</p><ul><li>Health ring and 30-day trend per site</li><li>What comes due this week, by day</li><li>Care activity across the whole region</li></ul></article>
+            <article><h3>Buildings</h3><p>Open any building and walk it floor by floor without leaving the van.</p><ul><li>Floors stacked in 3D, plants where they stand</li><li>Soil history and forecast for every plant</li><li>Moisture at three depths</li></ul></article>
+            <article><h3>Today's route</h3><p>Each morning the platform builds the day: only the plants that need water or feed, in order.</p><ul><li>Stops ordered across the city</li><li>The visits you can skip, counted</li><li>Mark it done and the map turns green</li></ul></article>
+            <article><h3>Reports</h3><p>A proof-of-care report for every client, every month, ready to send.</p><ul><li>Health score and moisture band</li><li>What was checked and what was done</li><li>Plants to watch next month</li></ul></article>
+            <article><h3>Devices</h3><p>Every hub, extender and probe, and how they connect. Probes have no battery, so there is nothing here to replace.</p><ul><li>The whole network as one graph</li><li>Connection by Wi-Fi, Ethernet or cellular</li><li>Probes reporting, per hub</li></ul></article>
+            <a class="btn btn-leaf" href="/app/">Open the live platform</a>
+            <p class="small">The demo runs on simulated readings so you can try every screen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="solutions" id="solutions" aria-labelledby="sol-h">
+    <div class="wrap sol-head">
+      <p class="eyebrow" data-reveal>Solutions</p>
+      <h2 id="sol-h" data-reveal>One system. Three kinds of buildings.</h2>
+    </div>
+    <div class="sol">
+      <article class="sol-card on" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/media/clips/care-planter.webp" data-lazy data-src="/media/clips/care-planter.mp4" aria-label="Video: hands water a bird of paradise in a woven floor planter."></video>
+        <div class="sol-in">
+          <p class="sol-n">01 Plant care companies</p>
+          <h3>Send technicians only where they are needed.</h3>
+          <ul>
+            <li>One route across every client site, built each morning</li>
+            <li>A proof-of-care report for each client, each month</li>
+            <li>Sell "monitored care" as part of every contract</li>
+          </ul>
+        </div>
+      </article>
+      <article class="sol-card" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/media/clips/team-office.webp" data-lazy data-src="/media/clips/team-office.mp4" aria-label="Video: colleagues walk and talk through a bright open-plan office."></video>
+        <div class="sol-in">
+          <p class="sol-n">02 Workplace and facility teams</p>
+          <h3>Keep every floor green without walking it.</h3>
+          <ul>
+            <li>Every lobby, floor and meeting room at a glance</li>
+            <li>Know a plant is drying out before its leaves show it</li>
+            <li>The hub uses its own connection, never your network</li>
+          </ul>
+        </div>
+      </article>
+      <article class="sol-card" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/media/clips/grow-trays.webp" data-lazy data-src="/media/clips/grow-trays.mp4" aria-label="Video: seedling trays watered with a hose wand in a small greenhouse."></video>
+        <div class="sol-in">
+          <p class="sol-n">03 Growers and plant sellers</p>
+          <h3>Water by need, not by row.</h3>
+          <ul>
+            <li>Moisture at three depths, pot by pot</li>
+            <li>Spot the dry bench before it costs you stock</li>
+            <li>The same probe ships with the plant</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cut aura" id="probe" aria-labelledby="zero-h">
+    <div class="cut-sticky">
+      <div class="cut-copy">
+        <p class="eyebrow">Zero probe maintenance</p>
+        <h2 id="zero-h">No batteries. No wires. <span>Nothing to charge.</span></h2>
+        <ol class="cut-steps">
+          <li class="on"><b>A sealed stake</b><span>Push it into the soil and leave it. Nothing to open, clean or replace, and the warranty covers it.</span></li>
+          <li><b>Three chips, three depths</b><span>Passive sensing chips sit along a printed antenna inside the stake, from the surface down to the roots.</span></li>
+          <li><b>Powered by the hub</b><span>The hub's signal wakes each chip. It answers with its reading and goes quiet. There is no battery to change, ever.</span></li>
+        </ol>
+      </div>
+      <div class="cut-stage">
+        <canvas id="cut-canvas" width="1000" height="1250" role="img" aria-label="A Buddie IQ probe comes apart as you scroll: the green cap lifts, the two halves of the white stake open, and three small chips on a printed antenna strip light up green one after another as rings of signal pass over them."></canvas>
+        <img class="cut-still" src="/media/cut/070.webp" width="1000" height="1250" alt="Cutaway of a Buddie IQ probe: the green cap lifted, the white stake opened, and three small chips on a printed antenna strip lit green." loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec aura" id="system" aria-labelledby="system-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="system-h" data-reveal>Three pieces of hardware. One platform.</h2>
@@ -104,7 +251,7 @@
       </div>
       <div class="system">
         <article class="part" data-reveal>
-          <figure><img src="/media/probe-800.webp" width="800" height="600" alt="The Buddie IQ probe in a pot, seen in cutaway" loading="lazy"></figure>
+          <figure><video muted loop playsinline preload="none" poster="/media/loops/probe-loop.webp" data-lazy data-src="/media/loops/probe-loop.mp4" aria-label="Animation: the probe in a pot, seen in cutaway, with three chips along the stake blinking in turn and rings of signal around its green cap."></video></figure>
           <div class="part-copy">
             <p class="part-n"><span>01</span> In every pot</p>
             <h3>Probe</h3>
@@ -117,7 +264,7 @@
           </div>
         </article>
         <article class="part" data-reveal>
-          <figure><img src="/media/hub-800.webp" width="800" height="600" alt="The Buddie IQ hub, a small white box plugged into a wall outlet with a thin green status light" loading="lazy"></figure>
+          <figure><video muted loop playsinline preload="none" poster="/media/loops/hub-loop.webp" data-lazy data-src="/media/loops/hub-loop.mp4" aria-label="Animation: the hub, a small white box in a wall outlet, its green light breathing as rings of signal spread across the wall."></video></figure>
           <div class="part-copy">
             <p class="part-n"><span>02</span> One per floor</p>
             <h3>Hub</h3>
@@ -130,7 +277,7 @@
           </div>
         </article>
         <article class="part" data-reveal>
-          <figure><img src="/media/extender-800.webp" width="800" height="600" alt="The Buddie IQ plug-in extender, a smaller white box in the upper socket of a wall outlet" loading="lazy"></figure>
+          <figure><video muted loop playsinline preload="none" poster="/media/loops/extender-loop.webp" data-lazy data-src="/media/loops/extender-loop.mp4" aria-label="Animation: the extender in the upper socket of a wall outlet, passing the signal on in rings."></video></figure>
           <div class="part-copy">
             <p class="part-n"><span>03</span> Where the floor is big</p>
             <h3>Extender</h3>
@@ -146,63 +293,50 @@
     </div>
   </section>
 
-  <section class="sec sec-alt" id="platform" aria-labelledby="platform-h">
-    <div class="wrap platform-grid">
-      <div data-reveal>
-        <p class="eyebrow">The platform</p>
-        <h2 id="platform-h">What your team runs on.</h2>
-        <p class="lead muted">Every plant, in every building, on one screen. It turns soil readings into the day's work and the month's proof.</p>
-        <ul class="feature-list">
-          <li><b>Portfolio</b><span>Every client site on a map, with how many plants are healthy right now.</span></li>
-          <li><b>Building view</b><span>Floor by floor, every plant where it stands, and its soil over the last 30 days.</span></li>
-          <li><b>Today's route</b><span>Only the plants that need water or feed, in order, with the visits you can skip.</span></li>
-          <li><b>Proof of care</b><span>A monthly report for each client: what was checked, what was done, and how the plants held up.</span></li>
-        </ul>
-        <div class="actions"><a class="btn btn-leaf" href="/app/">Open the live demo</a></div>
-      </div>
-      <figure class="screens" data-reveal>
-        <img src="/media/app-1600.webp" srcset="/media/app-1000.webp 1000w, /media/app-1600.webp 1600w" sizes="(max-width: 1080px) 100vw, 66vw" width="1600" height="1000" alt="The Buddie IQ platform: a floor plan of an office with each plant shown as a dot, green for healthy and amber for needs care, beside a moisture chart for one plant" loading="lazy">
-        <figcaption>The demo runs on simulated readings so you can try every screen.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="measure-h">
+  <section class="sec sec-alt aura" aria-labelledby="measure-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="measure-h" data-reveal>What we read, per plant.</h2>
         <p data-reveal>Across every pot, every floor and every site, as often as you need.</p>
       </div>
       <div class="measure">
-        <div data-reveal><h3>Moisture</h3><p>How wet the soil is at three depths, so you see water reaching the roots, not just the surface.</p></div>
-        <div data-reveal><h3>Soil temperature</h3><p>Cold drafts and hot windows show up before the leaves do.</p></div>
-        <div data-reveal><h3>Nutrients <span class="tag amber">In development</span></h3><p>Fertilizer changes how the soil answers. We are working to read it with the same probe, so feed goes on the route too.</p></div>
+        <div data-reveal>
+          <svg class="viz depth" viewBox="0 0 240 120" aria-hidden="true"><rect x="10" y="6" width="220" height="108" rx="10" class="soil"/><g class="bars"><rect x="30" y="24" height="14" rx="7" style="--w:150"/><rect x="30" y="53" height="14" rx="7" style="--w:118"/><rect x="30" y="82" height="14" rx="7" style="--w:176"/></g></svg>
+          <h3>Moisture</h3><p>How wet the soil is at three depths, so you see water reaching the roots, not just the surface.</p></div>
+        <div data-reveal>
+          <svg class="viz temp" viewBox="0 0 240 120" aria-hidden="true"><path class="grid" d="M10 30H230M10 60H230M10 90H230"/><path class="line" d="M10 80 C 40 70, 60 40, 90 48 S 140 86, 170 62 S 210 30, 230 40" pathLength="1"/><circle class="dot" r="5" cx="230" cy="40"/></svg>
+          <h3>Soil temperature</h3><p>Cold drafts and hot windows show up before the leaves do.</p></div>
+        <div data-reveal>
+          <svg class="viz nut" viewBox="0 0 240 120" aria-hidden="true"><g class="ions"><circle cx="60" cy="40" r="6"/><circle cx="120" cy="70" r="8"/><circle cx="180" cy="36" r="5"/><circle cx="90" cy="92" r="5"/><circle cx="160" cy="94" r="7"/><circle cx="200" cy="72" r="4"/><circle cx="40" cy="78" r="4"/></g></svg>
+          <h3>Nutrients <span class="tag amber">In development</span></h3><p>Fertilizer changes how the soil answers. We are working to read it with the same probe, so feed goes on the route too.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="sec sec-alt" id="how" aria-labelledby="how-h">
+  <section class="sec aura" id="how" aria-labelledby="how-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="how-h" data-reveal>How a probe with no battery talks.</h2>
         <p data-reveal>The same idea as a contactless card: the reader supplies the power, the tag answers.</p>
       </div>
+      <svg class="wave" viewBox="0 0 1200 160" role="img" aria-label="Rings leave the hub on the left, travel across the floor, and three probes on the right answer back one after another">
+        <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#4fe08a"/><stop offset="1" stop-color="#4fe08a" stop-opacity="0.25"/></linearGradient></defs>
+        <g class="rings"><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/></g>
+        <rect x="8" y="50" width="44" height="60" rx="10" fill="#eef2ef"/><rect x="18" y="96" width="24" height="4" rx="2" fill="#4fe08a" class="hubled"/>
+        <path class="wv" d="M70 80 Q 100 50 130 80 T 190 80 T 250 80 T 310 80 T 370 80 T 430 80 T 490 80 T 550 80 T 610 80 T 670 80 T 730 80 T 790 80 T 850 80 T 910 80 T 970 80 T 1030 80" fill="none" stroke="url(#wg)" stroke-width="2.5"/>
+        <path class="wv back" d="M1030 96 Q 1000 116 970 96 T 910 96 T 850 96 T 790 96 T 730 96 T 670 96 T 610 96 T 550 96 T 490 96 T 430 96 T 370 96 T 310 96 T 250 96 T 190 96 T 130 96 T 70 96" fill="none" stroke="#f2b33d" stroke-width="1.5"/>
+        <g fill="#eef2ef"><rect x="1060" y="50" width="10" height="80" rx="3"/><rect x="1110" y="50" width="10" height="80" rx="3"/><rect x="1160" y="50" width="10" height="80" rx="3"/></g>
+        <g class="caps"><rect x="1054" y="44" width="22" height="8" rx="3"/><rect x="1104" y="44" width="22" height="8" rx="3"/><rect x="1154" y="44" width="22" height="8" rx="3"/></g>
+      </svg>
       <ol class="how">
         <li data-reveal><h3>The hub calls</h3><p>On a schedule you set, the hub sends a low-power radio signal across the floor.</p></li>
         <li data-reveal><h3>The probe wakes</h3><p>Each chip in the stake gathers just enough energy from that signal to answer with its own ID. No battery needed.</p></li>
         <li data-reveal><h3>The soil shapes the answer</h3><p>Water around the stake changes how each chip answers. The platform turns that into a moisture reading at each depth.</p></li>
       </ol>
-      <svg class="wave" viewBox="0 0 1200 120" role="img" aria-label="A wave leaves the hub on the left and returns from three probes on the right">
-        <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#4fe08a"/><stop offset="1" stop-color="#4fe08a" stop-opacity="0.2"/></linearGradient></defs>
-        <rect x="8" y="40" width="44" height="60" rx="10" fill="#eef2ef"/><rect x="18" y="86" width="24" height="4" rx="2" fill="#4fe08a"/>
-        <path class="wv" d="M70 70 Q 100 40 130 70 T 190 70 T 250 70 T 310 70 T 370 70 T 430 70 T 490 70 T 550 70 T 610 70 T 670 70 T 730 70 T 790 70 T 850 70 T 910 70 T 970 70 T 1030 70" fill="none" stroke="url(#wg)" stroke-width="2"/>
-        <g fill="#eef2ef"><rect x="1060" y="40" width="10" height="70" rx="3"/><rect x="1110" y="40" width="10" height="70" rx="3"/><rect x="1160" y="40" width="10" height="70" rx="3"/></g>
-        <g fill="#3fbf72"><rect x="1054" y="34" width="22" height="8" rx="3"/><rect x="1104" y="34" width="22" height="8" rx="3"/><rect x="1154" y="34" width="22" height="8" rx="3"/></g>
-      </svg>
     </div>
   </section>
 
-  <section class="sec" id="plans" aria-labelledby="plans-h">
+  <section class="sec sec-alt aura" id="plans" aria-labelledby="plans-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="plans-h" data-reveal>Plans built for plant care companies.</h2>
@@ -248,21 +382,28 @@
     </div>
   </section>
 
-  <section class="sec sec-alt" aria-labelledby="homes-h">
+  <section class="homes-sec aura" aria-labelledby="homes-h">
     <div class="wrap homes">
-      <h2 id="homes-h" data-reveal>Homes come next.</h2>
-      <p class="lead muted" data-reveal>The same probe and the same plug-in hub, for living rooms. We are starting with the buildings where plants are a business.</p>
+      <div>
+        <p class="eyebrow" data-reveal>Next</p>
+        <h2 id="homes-h" data-reveal>Homes come next.</h2>
+        <p class="lead muted" data-reveal>The same probe and the same plug-in hub, for living rooms. We are starting with the buildings where plants are a business.</p>
+      </div>
+      <figure class="homes-film" data-reveal>
+        <video muted loop playsinline preload="none" poster="/media/clips/care-light.webp" data-lazy data-src="/media/clips/care-light.mp4" aria-label="Video: a monstera in slatted sunlight against a white wall."></video>
+      </figure>
     </div>
   </section>
 
-  <section class="sec cta" id="pilot" aria-labelledby="pilot-h">
+  <section class="cta" id="pilot" aria-labelledby="pilot-h">
+    <video class="bg-film" muted loop playsinline preload="none" poster="/media/clips/hero-office.webp" data-lazy data-src="/media/clips/hero-office.mp4" aria-hidden="true"></video>
     <div class="wrap">
       <p class="eyebrow">Start a pilot</p>
       <h2 id="pilot-h" data-reveal>Run it on your <span>own buildings.</span></h2>
-      <p class="lead muted" data-reveal>Tell us how many sites and plants you look after, and what one technician visit costs you. We will come back with a pilot plan.</p>
+      <p class="lead" data-reveal>Tell us how many sites and plants you look after, and what one technician visit costs you. We will come back with a pilot plan.</p>
       <div class="actions" data-reveal>
         <a class="btn btn-leaf btn-big" href="mailto:hello@buddieiq.com?subject=Buddie%20IQ%20pilot">hello@buddieiq.com</a>
-        <a class="btn btn-quiet btn-big" href="/app/">See the live demo</a>
+        <a class="btn btn-quiet btn-big" href="/app/">Try the live platform</a>
       </div>
       <aside class="where" data-reveal>
         <h3>Where we are</h3>
@@ -273,7 +414,7 @@
 </main>
 
 <footer class="foot">
-  <span>&copy; 2026 Buddie IQ</span>
+  <span>&copy; 2026 Buddie IQ <span class="credit">Plant care footage from Pexels.</span></span>
   <nav aria-label="Footer">
     <a href="/app/">Live demo</a>
     <a href="#plans">Plans</a>
