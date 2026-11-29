@@ -104,7 +104,7 @@ if (cut && canvas && !reduce && !saveData) {
   const N = 96;
   const ctx = canvas.getContext('2d');
   const frames = new Array(N);
-  let want = 0, shown = -1, started = false;
+  let want = 0, shown = -1, started = false, failed = 0;
   const steps = [...cut.querySelectorAll('.cut-steps li')];
   const draw = () => {
     const ok = (j) => frames[j] && frames[j].complete && frames[j].naturalWidth;
@@ -123,6 +123,7 @@ if (cut && canvas && !reduce && !saveData) {
       img.decoding = 'async';
       img.src = `/media/cut/${String(i).padStart(3, '0')}.webp`;
       img.onload = () => { if (Math.abs(i - want) < 3 || shown < 0) { shown = -1; draw(); } };
+      img.onerror = () => { if (++failed > N / 2 && shown < 0) cut.classList.add('lite'); }; // frames not reaching us: show the still
       frames[i] = img;
     }
   };
