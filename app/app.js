@@ -812,7 +812,7 @@ function render() {
 let enterT = null;
 function go(view) {
   const changed = state.view !== view;
-  state.view = Object.hasOwn(VIEWS, view) ? view : 'portfolio';
+  state.view = Object.prototype.hasOwnProperty.call(VIEWS, view) ? view : 'portfolio';
   render();
   if (changed) { $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => $view.classList.remove('enter'), 900); }
 }

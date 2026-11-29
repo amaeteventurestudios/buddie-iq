@@ -1,4 +1,5 @@
 // Buddie IQ site behaviour: menu, bar, reveals, hero film. No third-party code.
+document.documentElement.classList.add('js');
 const bar = document.getElementById('bar');
 const menu = document.getElementById('menu');
 const links = document.getElementById('links');

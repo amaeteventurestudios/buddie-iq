@@ -237,7 +237,8 @@ h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
 .today-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 88px); align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
 .today-head h2, .today-head p { margin: 0; }
 .reel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5.4fr) minmax(0, 3fr); gap: 6px; padding: 0 var(--m); max-width: 1680px; margin: 0 auto; align-items: end; }
-.clip { position: relative; margin: 0; overflow: hidden; background: var(--surface); clip-path: inset(100% 0 0 0); transition: clip-path 1.3s var(--ease-out); }
+.clip { position: relative; margin: 0; overflow: hidden; background: var(--surface); transition: clip-path 1.3s var(--ease-out); }
+.js .clip:not(.in) { clip-path: inset(100% 0 0 0); }
 .clip.in { clip-path: inset(0 0 0 0); }
 .clip:nth-child(2) { transition-delay: .12s; }
 .clip:nth-child(3) { transition-delay: .24s; }
@@ -507,7 +508,8 @@ h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
   .sol-card, .sol-card video, .pf-films video { transition: none; }
 }
 .hero h1 { font-size: clamp(2.6rem, 0.6rem + 4.6vw, 6rem); }
-.hero h1 span { white-space: nowrap; }
+@media (min-width: 861px) { .hero h1 span { white-space: nowrap; } }
+@media (max-width: 860px) { .hero h1 { font-size: clamp(2.2rem, 10.6vw, 3.6rem); } }
 .aura { overflow: clip; }
 .sol-n { white-space: normal; }
 .floorfilm { padding-bottom: 0; }
