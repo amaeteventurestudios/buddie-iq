@@ -528,3 +528,43 @@ h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
   .sec, .platform, .homes-sec { padding: 80px 0; }
   .solutions { padding-top: 80px; }
 }
+
+/* ---------------------------------------------- phones: centred, symmetric */
+@media (max-width: 860px) {
+  .hero-copy, .statement-in, .today-head, .ff-copy, .fact, .sec-head, .pf-copy, .sol-head, .sol-in,
+  .cut-copy, .cut h2, .part-copy, .measure > div, .how li, .plan, .license, .homes, .cta .wrap, .where, .foot { text-align: center; }
+  .eyebrow { justify-content: center; }
+  .hero-copy .eyebrow, .statement .eyebrow, .platform .eyebrow, .solutions .eyebrow, .homes .eyebrow, .cta .eyebrow { display: flex; }
+  .hero .lead, .ff-copy .lead, .fact p, .cut-steps span, .cta .lead, .homes .lead, .where { margin-left: auto; margin-right: auto; }
+  .actions { justify-content: center; }
+  .hero-stage { margin-left: auto; margin-right: auto; width: 100%; }
+  .hero-stage .device.desk { margin: 0 auto 0 4%; }
+  .stage-tag { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .hero-jump a { text-align: center; justify-items: center; }
+  .big { margin: 0 auto; }
+  .ff-copy { margin: 0 auto; }
+  .fact b { font-size: min(clamp(2.6rem, 1.8rem + 2.6vw, 4.4rem), 15cqi); }
+  .pf-tabs button { text-align: center; justify-items: center; }
+  .pf-copy .btn { justify-self: center; }
+  .pf-copy ul, .sol-in ul, .plan ul { justify-items: center; }
+  .pf-copy li, .sol-in li, .plan li { justify-content: center; text-align: center; }
+  .pf-copy li { width: 100%; }
+  .sol-in { margin: 0 auto; }
+  .sol-card { justify-content: center; }
+  .cut-steps li { padding: 12px 0 0; justify-items: center; }
+  .cut-steps li::before, .cut-steps li::after { left: 50%; top: 0; bottom: auto; width: 64px; height: 3px; transform: translateX(-50%); }
+  .cut-steps li::after { width: calc(64px * var(--p, 0)); height: 3px; transform: none; left: calc(50% - 32px); }
+  .part-n { justify-content: center; }
+  .spec div { justify-content: space-between; text-align: left; }
+  .measure .viz { max-width: 260px; margin-left: auto; margin-right: auto; }
+  .measure h3 { justify-content: center; flex-wrap: wrap; }
+  .how li::before { margin-bottom: 18px; }
+  .plan .btn { align-self: center; }
+  .homes-film { margin: 0 auto; }
+  .cta h2 { margin-left: auto; margin-right: auto; }
+  .where { border-left: 0; border-top: 2px solid var(--amber); }
+  .foot { justify-content: center; flex-direction: column; }
+  .foot nav { margin: 0; justify-content: center; }
+  .credit { display: block; margin: 6px 0 0; }
+  .legend { margin: 0 auto; }
+}
