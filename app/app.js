@@ -277,6 +277,7 @@ function mountCharts() {
   pending = {};
 }
 function keepLayout(inst, series) {
+  // Uses getModel(), which is ECharts internal API (checked on the pinned 6.1.0). Re-check after an upgrade.
   const data = inst.getModel().getSeriesByIndex(0)?.getData();
   if (!data) return series;
   const at = new Map();

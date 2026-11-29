@@ -98,15 +98,19 @@ if (grow && !reduce) {
 // probe cutaway: 96 rendered frames scrubbed by scroll
 const cut = document.querySelector('.cut');
 const canvas = document.getElementById('cut-canvas');
-if (cut && canvas && !reduce) {
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+if (cut && saveData) cut.classList.add('lite'); // "use less data": show the still, skip the 96 frames
+if (cut && canvas && !reduce && !saveData) {
   const N = 96;
   const ctx = canvas.getContext('2d');
   const frames = new Array(N);
   let want = 0, shown = -1, started = false;
   const steps = [...cut.querySelectorAll('.cut-steps li')];
   const draw = () => {
+    const ok = (j) => frames[j] && frames[j].complete && frames[j].naturalWidth;
     let i = want;
-    while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+    while (i > 0 && !ok(i)) i--;
+    if (!ok(i)) { i = want; while (i < N - 1 && !ok(i)) i++; } // frame 0 missing: use the next one that loaded
     const f = frames[i];
     if (f && f.complete && f.naturalWidth && i !== shown) { ctx.drawImage(f, 0, 0, canvas.width, canvas.height); shown = i; }
   };
