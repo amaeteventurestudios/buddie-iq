@@ -167,7 +167,7 @@ if (pf) {
     tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
     vids.forEach((v, k) => v.classList.toggle('on', k === i));
     copy.forEach((a, k) => a.classList.toggle('on', k === i));
-    url.textContent = `app.buddieiq.com / ${names[i]}`;
+    url.textContent = `buddieiq.com/app / ${names[i]}`;
     const v = vids[i]; v.currentTime = 0; v.loop = !!user && reduce;
     if (visible && !reduce) v.play().catch(() => {});
   };
