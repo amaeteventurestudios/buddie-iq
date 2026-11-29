@@ -305,6 +305,7 @@ function healthSeries(ps) {
   return out;
 }
 function bandSeries(ps) {
+  if (!ps.length) return { lo: [], mid: [], hi: [] };
   const n = Math.min(...ps.map((p) => p.hist.length));
   const lo = [], mid = [], hi = [];
   for (let i = 0; i < n; i++) {
@@ -394,9 +395,9 @@ function viewPortfolio() {
   const siteCards = SITES.map((s) => {
     const sp = plantsAt(s.id);
     const c = sp.filter((p) => status(p) === 'care').length;
-    const h = Math.round(((sp.length - c) / sp.length) * 100);
+    const h = sp.length ? Math.round(((sp.length - c) / sp.length) * 100) : 100;
     const avg = [];
-    const n = Math.min(...sp.map((p) => p.hist.length));
+    const n = sp.length ? Math.min(...sp.map((p) => p.hist.length)) : 0;
     for (let i = Math.max(0, n - 56); i < n; i++) avg.push([sp[0].hist[sp[0].hist.length - n + i][0], +(sp.reduce((a, p) => a + p.hist[p.hist.length - n + i][1], 0) / sp.length * 100).toFixed(1)]);
     const next = Math.min(...sp.map(daysLeft));
     const nextL = c ? `<span class="pill care">${c} need care today</span>` : next < 1 ? '<span class="pill soon">Due tomorrow</span>' : `<span class="pill ok">Next in ${Math.floor(next) + 1} days</span>`;

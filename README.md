@@ -11,7 +11,7 @@ It is a static site with no build step and no runtime dependencies.
 | Renders, films, share image | `media/` |
 | Probe cutaway frames (scroll-driven) | `media/cut/000.webp` to `095.webp` |
 | Plant care clips and the office hero (Pexels) | `media/clips/`, sources in `media/clips/SOURCES.md` |
-| Charts in the demo (Apache ECharts 6.1.0, Apache 2.0) | `app/vendor/echarts.min.js` |
+| Charts in the demo (Apache ECharts 6.1.0, Apache 2.0) | `app/vendor/echarts.min.js`, licence and NOTICE beside it |
 | San Francisco map (DataSF neighborhoods via Click That 'Hood, MIT) | `app/vendor/sf.json` |
 | Font (Archivo, SIL Open Font License) | `fonts/` |
 
