@@ -252,7 +252,7 @@ function mountCharts() {
     if (!slot) continue;
     if (option.geo && !echarts.getMap(option.geo.map)) {
       slot.classList.add('ec-off');
-      slot.textContent = 'Map unavailable right now.';
+      slot.textContent = mapState === 'failed' ? 'Map unavailable right now.' : 'Loading map';
       continue;
     }
     seen.add(id);
@@ -262,6 +262,8 @@ function mountCharts() {
       slot.replaceWith(have.el);
       // Keep the user's own pan and zoom: send the framing only on first draw.
       if (option.geo) { const { center, zoom, ...geo } = option.geo; option = { ...option, geo }; }
+      // Start a force graph from where its nodes already are, so it does not jump on each tick.
+      if (option.series?.[0]?.type === 'graph') option = { ...option, series: [keepLayout(have.inst, option.series[0])] };
       have.inst.setOption(option, { replaceMerge: ['series'] });
       have.inst.resize();
     } else {
@@ -274,6 +276,14 @@ function mountCharts() {
   for (const [id, c] of charts) if (!seen.has(id)) { c.inst.dispose(); charts.delete(id); }
   pending = {};
 }
+function keepLayout(inst, series) {
+  const data = inst.getModel().getSeriesByIndex(0)?.getData();
+  if (!data) return series;
+  const at = new Map();
+  for (let i = 0; i < data.count(); i++) { const xy = data.getItemLayout(i); if (xy) at.set(data.getId(i), xy); }
+  return { ...series, data: series.data.map((n) => { const xy = at.get(n.id); return xy ? { ...n, x: xy[0], y: xy[1] } : n; }) };
+}
+let mapState = 'loading';
 const onChart = {};
 window.addEventListener('resize', () => { for (const c of charts.values()) c.inst.resize(); });
 
@@ -859,14 +869,16 @@ function toast(msg) {
 }
 
 // ------------------------------------------------------------------ start
-try {
-  const r = await fetch('/app/vendor/sf.json');
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  echarts.registerMap('sf', await r.json());
-} catch (err) {
-  console.warn('SF map unavailable', err);
+if (typeof echarts === 'undefined') {
+  $view.innerHTML = '<section class="card"><h2>Charts could not load</h2><p>Please refresh the page.</p></section>';
+} else {
+  init();
+  const first = state.data.plants.find((p) => p.siteId === state.site && p.floor === 1 && status(p) === 'care') || plantsAt(state.site, 1)[0];
+  state.plant = first.id;
+  go(location.hash.slice(1) || 'portfolio');
+  // The map file loads after the first screen, then the map cards redraw.
+  fetch('/app/vendor/sf.json')
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((geo) => { echarts.registerMap('sf', geo); mapState = 'ready'; render(); })
+    .catch((err) => { mapState = 'failed'; console.warn('SF map unavailable', err); render(); });
 }
-init();
-const first = state.data.plants.find((p) => p.siteId === state.site && p.floor === 1 && status(p) === 'care') || plantsAt(state.site, 1)[0];
-state.plant = first.id;
-go(location.hash.slice(1) || 'portfolio');
