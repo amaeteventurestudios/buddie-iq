@@ -790,11 +790,12 @@ function render() {
 }
 
 // ------------------------------------------------------------------ events
+let enterT = null;
 function go(view) {
   const changed = state.view !== view;
   state.view = VIEWS[view] ? view : 'portfolio';
   render();
-  if (changed) { $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter'); }
+  if (changed) { $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => $view.classList.remove('enter'), 900); }
 }
 window.addEventListener('hashchange', () => { go(location.hash.slice(1)); $view.focus({ preventScroll: true }); window.scrollTo(0, 0); });
 
