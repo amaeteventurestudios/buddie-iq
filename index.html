@@ -35,7 +35,6 @@
     <a href="#platform">Platform</a>
     <a href="#solutions">Solutions</a>
     <a href="#system">Hardware</a>
-    <a href="#how">How it works</a>
     <a href="#plans">Plans</a>
     <a href="/app/">Live demo</a>
     <a class="btn btn-leaf" href="#pilot">Start a pilot</a>
@@ -80,7 +79,7 @@
       <a href="#platform"><b>Platform</b><span>Portfolio, buildings, routes, reports</span></a>
       <a href="#solutions"><b>Solutions</b><span>Plant care, workplaces, growers</span></a>
       <a href="#system"><b>Hardware</b><span>Probe, hub, extender</span></a>
-      <a href="#how"><b>How it works</b><span>A probe with no battery</span></a>
+      <a href="#plans"><b>Plans</b><span>Priced per location</span></a>
     </nav>
   </section>
 
@@ -168,7 +167,7 @@
           </div>
           <div class="pf-copy" aria-live="polite">
             <article class="on"><h3>Portfolio</h3><p>Every client site on a map, with how many plants are healthy right now and where the next visit is due.</p><ul><li>Health ring and 30-day trend per site</li><li>What comes due this week, by day</li><li>Care activity across the whole region</li></ul></article>
-            <article><h3>Buildings</h3><p>Open any building and walk it floor by floor without leaving the van.</p><ul><li>Floors stacked in 3D, plants where they stand</li><li>Soil history and forecast for every plant</li><li>Moisture at three depths</li></ul></article>
+            <article><h3>Buildings</h3><p>Open any building and walk it floor by floor without leaving the van.</p><ul><li>Floors stacked in 3D, plants where they stand</li><li>Soil history and forecast for every plant</li><li>Moisture from surface to roots</li></ul></article>
             <article><h3>Today's route</h3><p>Each morning the platform builds the day: only the plants that need water or feed, in order.</p><ul><li>Stops ordered across the city</li><li>The visits you can skip, counted</li><li>Mark it done and the map turns green</li></ul></article>
             <article><h3>Reports</h3><p>A proof-of-care report for every client, every month, ready to send.</p><ul><li>Health score and moisture band</li><li>What was checked and what was done</li><li>Plants to watch next month</li></ul></article>
             <article><h3>Devices</h3><p>Every hub, extender and probe, and how they connect. Probes have no battery, so there is nothing here to replace.</p><ul><li>The whole network as one graph</li><li>Connection by Wi-Fi, Ethernet or cellular</li><li>Probes reporting, per hub</li></ul></article>
@@ -216,7 +215,7 @@
           <p class="sol-n">03 Growers and plant sellers</p>
           <h3>Water by need, not by row.</h3>
           <ul>
-            <li>Moisture at three depths, pot by pot</li>
+            <li>Moisture from surface to roots, pot by pot</li>
             <li>Spot the dry bench before it costs you stock</li>
             <li>The same probe ships with the plant</li>
           </ul>
@@ -232,13 +231,13 @@
         <h2 id="zero-h">No batteries. No wires. <span>Nothing to charge.</span></h2>
         <ol class="cut-steps">
           <li class="on"><b>A sealed stake</b><span>Push it into the soil and leave it. Nothing to open, clean or replace, and the warranty covers it.</span></li>
-          <li><b>Three chips, three depths</b><span>Passive sensing chips sit along a printed antenna inside the stake, from the surface down to the roots.</span></li>
-          <li><b>Powered by the hub</b><span>The hub's signal wakes each chip. It answers with its reading and goes quiet. There is no battery to change, ever.</span></li>
+          <li><b>Surface to roots</b><span>It reads the soil from the top of the pot down to the roots, so you see water arrive where it counts.</span></li>
+          <li><b>Powered by the hub</b><span>The hub wakes it when it is time to read. It answers and goes quiet. There is no battery to change, ever.</span></li>
         </ol>
       </div>
       <div class="cut-stage">
-        <canvas id="cut-canvas" width="1000" height="1250" role="img" aria-label="A Buddie IQ probe comes apart as you scroll: the green cap lifts, the two halves of the white stake open, and three small chips on a printed antenna strip light up green one after another as rings of signal pass over them."></canvas>
-        <img class="cut-still" src="/media/cut/070.webp" width="1000" height="1250" alt="Cutaway of a Buddie IQ probe: the green cap lifted, the white stake opened, and three small chips on a printed antenna strip lit green." loading="lazy">
+        <canvas id="cut-canvas" width="1000" height="1250" role="img" aria-label="A Buddie IQ probe opens as you scroll: the green cap lifts, the white stake opens and its inside lights up green as rings of signal pass over it."></canvas>
+        <img class="cut-still" src="/media/cut/070.webp" width="1000" height="1250" alt="Cutaway of a Buddie IQ probe: the green cap lifted and the white stake opened, lit green inside." loading="lazy">
       </div>
     </div>
   </section>
@@ -249,16 +248,25 @@
         <h2 id="system-h" data-reveal>Three pieces of hardware. One platform.</h2>
         <p data-reveal>The hardware is cheap, simple and built to disappear. The platform is where your team works every day.</p>
       </div>
+      <svg class="wave" viewBox="0 0 1200 160" role="img" aria-label="Rings leave the hub on the left, travel across the floor, and three probes on the right answer back one after another">
+        <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#4fe08a"/><stop offset="1" stop-color="#4fe08a" stop-opacity="0.25"/></linearGradient></defs>
+        <g class="rings"><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/></g>
+        <rect x="8" y="50" width="44" height="60" rx="10" fill="#eef2ef"/><rect x="18" y="96" width="24" height="4" rx="2" fill="#4fe08a" class="hubled"/>
+        <path class="wv" d="M70 80 Q 100 50 130 80 T 190 80 T 250 80 T 310 80 T 370 80 T 430 80 T 490 80 T 550 80 T 610 80 T 670 80 T 730 80 T 790 80 T 850 80 T 910 80 T 970 80 T 1030 80" fill="none" stroke="url(#wg)" stroke-width="2.5"/>
+        <path class="wv back" d="M1030 96 Q 1000 116 970 96 T 910 96 T 850 96 T 790 96 T 730 96 T 670 96 T 610 96 T 550 96 T 490 96 T 430 96 T 370 96 T 310 96 T 250 96 T 190 96 T 130 96 T 70 96" fill="none" stroke="#f2b33d" stroke-width="1.5"/>
+        <g fill="#eef2ef"><rect x="1060" y="50" width="10" height="80" rx="3"/><rect x="1110" y="50" width="10" height="80" rx="3"/><rect x="1160" y="50" width="10" height="80" rx="3"/></g>
+        <g class="caps"><rect x="1054" y="44" width="22" height="8" rx="3"/><rect x="1104" y="44" width="22" height="8" rx="3"/><rect x="1154" y="44" width="22" height="8" rx="3"/></g>
+      </svg>
       <div class="system">
         <article class="part" data-reveal>
-          <figure><video muted loop playsinline preload="none" poster="/media/loops/probe-loop.webp" data-lazy data-src="/media/loops/probe-loop.mp4" aria-label="Animation: the probe in a pot, seen in cutaway, with three chips along the stake blinking in turn and rings of signal around its green cap."></video></figure>
+          <figure><video muted loop playsinline preload="none" poster="/media/loops/probe-loop.webp" data-lazy data-src="/media/loops/probe-loop.mp4" aria-label="Animation: the probe in a pot, seen in cutaway, with rings of signal around its green cap."></video></figure>
           <div class="part-copy">
             <p class="part-n"><span>01</span> In every pot</p>
             <h3>Probe</h3>
-            <p>A slim stake with a green cap. Three passive sensing chips sit along a printed line inside, so it reads the soil at three depths. No battery, no wires.</p>
+            <p>A slim, sealed stake with a green cap. It reads the soil from the surface down to the roots. No battery, no wires.</p>
             <dl class="spec">
-              <div><dt>Power</dt><dd>None. Wakes on the hub's signal</dd></div>
-              <div><dt>Reads</dt><dd>Moisture at three depths</dd></div>
+              <div><dt>Power</dt><dd>None. The hub wakes it</dd></div>
+              <div><dt>Reads</dt><dd>Moisture, surface to roots</dd></div>
               <div><dt>Install</dt><dd>Push it into the soil</dd></div>
             </dl>
           </div>
@@ -302,39 +310,17 @@
       <div class="measure">
         <div data-reveal>
           <svg class="viz depth" viewBox="0 0 240 120" aria-hidden="true"><rect x="10" y="6" width="220" height="108" rx="10" class="soil"/><g class="bars"><rect x="30" y="24" height="14" rx="7" style="--w:150"/><rect x="30" y="53" height="14" rx="7" style="--w:118"/><rect x="30" y="82" height="14" rx="7" style="--w:176"/></g></svg>
-          <h3>Moisture</h3><p>How wet the soil is at three depths, so you see water reaching the roots, not just the surface.</p></div>
+          <h3>Moisture</h3><p>How wet the soil is from the surface down to the roots, so you see water reaching the roots, not just the surface.</p></div>
         <div data-reveal>
           <svg class="viz temp" viewBox="0 0 240 120" aria-hidden="true"><path class="grid" d="M10 30H230M10 60H230M10 90H230"/><path class="line" d="M10 80 C 40 70, 60 40, 90 48 S 140 86, 170 62 S 210 30, 230 40" pathLength="1"/><circle class="dot" r="5" cx="230" cy="40"/></svg>
           <h3>Soil temperature</h3><p>Cold drafts and hot windows show up before the leaves do.</p></div>
         <div data-reveal>
           <svg class="viz nut" viewBox="0 0 240 120" aria-hidden="true"><g class="ions"><circle cx="60" cy="40" r="6"/><circle cx="120" cy="70" r="8"/><circle cx="180" cy="36" r="5"/><circle cx="90" cy="92" r="5"/><circle cx="160" cy="94" r="7"/><circle cx="200" cy="72" r="4"/><circle cx="40" cy="78" r="4"/></g></svg>
-          <h3>Nutrients <span class="tag amber">In development</span></h3><p>Fertilizer changes how the soil answers. We are working to read it with the same probe, so feed goes on the route too.</p></div>
+          <h3>Nutrients <span class="tag amber">In development</span></h3><p>We are working to read nutrients with the same probe, so feed goes on the route too.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="sec aura" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="how-h" data-reveal>How a probe with no battery talks.</h2>
-        <p data-reveal>The same idea as a contactless card: the reader supplies the power, the tag answers.</p>
-      </div>
-      <svg class="wave" viewBox="0 0 1200 160" role="img" aria-label="Rings leave the hub on the left, travel across the floor, and three probes on the right answer back one after another">
-        <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#4fe08a"/><stop offset="1" stop-color="#4fe08a" stop-opacity="0.25"/></linearGradient></defs>
-        <g class="rings"><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/><circle cx="30" cy="80" r="30"/></g>
-        <rect x="8" y="50" width="44" height="60" rx="10" fill="#eef2ef"/><rect x="18" y="96" width="24" height="4" rx="2" fill="#4fe08a" class="hubled"/>
-        <path class="wv" d="M70 80 Q 100 50 130 80 T 190 80 T 250 80 T 310 80 T 370 80 T 430 80 T 490 80 T 550 80 T 610 80 T 670 80 T 730 80 T 790 80 T 850 80 T 910 80 T 970 80 T 1030 80" fill="none" stroke="url(#wg)" stroke-width="2.5"/>
-        <path class="wv back" d="M1030 96 Q 1000 116 970 96 T 910 96 T 850 96 T 790 96 T 730 96 T 670 96 T 610 96 T 550 96 T 490 96 T 430 96 T 370 96 T 310 96 T 250 96 T 190 96 T 130 96 T 70 96" fill="none" stroke="#f2b33d" stroke-width="1.5"/>
-        <g fill="#eef2ef"><rect x="1060" y="50" width="10" height="80" rx="3"/><rect x="1110" y="50" width="10" height="80" rx="3"/><rect x="1160" y="50" width="10" height="80" rx="3"/></g>
-        <g class="caps"><rect x="1054" y="44" width="22" height="8" rx="3"/><rect x="1104" y="44" width="22" height="8" rx="3"/><rect x="1154" y="44" width="22" height="8" rx="3"/></g>
-      </svg>
-      <ol class="how">
-        <li data-reveal><h3>The hub calls</h3><p>On a schedule you set, the hub sends a low-power radio signal across the floor.</p></li>
-        <li data-reveal><h3>The probe wakes</h3><p>Each chip in the stake gathers just enough energy from that signal to answer with its own ID. No battery needed.</p></li>
-        <li data-reveal><h3>The soil shapes the answer</h3><p>Water around the stake changes how each chip answers. The platform turns that into a moisture reading at each depth.</p></li>
-      </ol>
-    </div>
-  </section>
 
   <section class="sec sec-alt aura" id="plans" aria-labelledby="plans-h">
     <div class="wrap">
@@ -358,7 +344,7 @@
           <h3>Monitor</h3>
           <p class="for">For every site you service.</p>
           <ul>
-            <li>Moisture at three depths and soil temperature</li>
+            <li>Moisture from surface to roots, and soil temperature</li>
             <li>Portfolio, building view and daily routes</li>
             <li>Monthly proof-of-care report for each client</li>
             <li>All hardware included, with warranty</li>
@@ -414,6 +400,7 @@
 </main>
 
 <footer class="foot">
+  <p class="foot-mark" aria-hidden="true">Buddie<span>IQ</span></p>
   <span>&copy; 2026 Buddie IQ <span class="credit">Plant care footage from Pexels.</span></span>
   <nav aria-label="Footer">
     <a href="/app/">Live demo</a>
