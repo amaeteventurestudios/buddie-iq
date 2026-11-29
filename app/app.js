@@ -872,6 +872,7 @@ function toast(msg) {
 
 // ------------------------------------------------------------------ start
 if (typeof echarts === 'undefined') {
+  for (const id of ['play', 'reset', 'speed']) document.getElementById(id).disabled = true;
   $view.innerHTML = '<section class="card"><h2>Charts could not load</h2><p>Please refresh the page.</p></section>';
 } else {
   init();
