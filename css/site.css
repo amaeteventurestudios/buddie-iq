@@ -125,8 +125,8 @@ h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
 
 /* ---------------------------------------------------------------- facts */
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: clamp(72px, 9vw, 128px); }
-.fact { background: var(--surface); padding: 34px 30px 36px; border-top: 2px solid var(--leaf); }
-.fact b { display: block; font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4.4rem); font-weight: 640; letter-spacing: -0.04em; line-height: 1; font-stretch: 118%; font-variation-settings: 'wdth' 118; margin-bottom: 18px; }
+.fact { container-type: inline-size; background: var(--surface); padding: 34px 30px 36px; border-top: 2px solid var(--leaf); }
+.fact b { display: block; white-space: nowrap; font-size: min(clamp(2.6rem, 1.8rem + 2.6vw, 4.4rem), 17cqi); font-weight: 640; letter-spacing: -0.04em; line-height: 1; font-stretch: 118%; font-variation-settings: 'wdth' 118; margin-bottom: 18px; }
 .fact p { margin: 0; color: var(--muted); max-width: 30ch; }
 
 /* ------------------------------------------------------------- sections */
