@@ -278,7 +278,7 @@ function mountCharts() {
 }
 function keepLayout(inst, series) {
   // Uses getModel(), which is ECharts internal API (checked on the pinned 6.1.0). Re-check after an upgrade.
-  const data = inst.getModel().getSeriesByIndex(0)?.getData();
+  let data; try { data = inst.getModel().getSeriesByIndex(0)?.getData(); } catch { return series; }
   if (!data) return series;
   const at = new Map();
   for (let i = 0; i < data.count(); i++) { const xy = data.getItemLayout(i); if (xy) at.set(data.getId(i), xy); }
@@ -812,7 +812,7 @@ function render() {
 let enterT = null;
 function go(view) {
   const changed = state.view !== view;
-  state.view = VIEWS[view] ? view : 'portfolio';
+  state.view = Object.hasOwn(VIEWS, view) ? view : 'portfolio';
   render();
   if (changed) { $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => $view.classList.remove('enter'), 900); }
 }
