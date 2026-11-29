@@ -360,3 +360,4 @@ select.sel { background: var(--surface-2); border: 1px solid var(--line); border
 .map-card .ec-map { flex: 1; min-height: 440px; height: auto; }
 @media (max-width: 860px) { .map-card .ec-map { min-height: 360px; } }
 .ec-map { background: #05090a; }
+.ec-off { display: grid; place-items: center; color: var(--muted); font-size: 14px; text-align: center; padding: 24px; }

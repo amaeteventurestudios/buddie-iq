@@ -247,14 +247,21 @@ const base = (o) => ({
 });
 function mountCharts() {
   const seen = new Set();
-  for (const [id, option] of Object.entries(pending)) {
+  for (let [id, option] of Object.entries(pending)) {
     const slot = $view.querySelector(`[data-ec="${id}"]`);
     if (!slot) continue;
+    if (option.geo && !echarts.getMap(option.geo.map)) {
+      slot.classList.add('ec-off');
+      slot.textContent = 'Map unavailable right now.';
+      continue;
+    }
     seen.add(id);
     const have = charts.get(id);
     if (have) {
       have.el.className = slot.className;
       slot.replaceWith(have.el);
+      // Keep the user's own pan and zoom: send the framing only on first draw.
+      if (option.geo) { const { center, zoom, ...geo } = option.geo; option = { ...option, geo }; }
       have.inst.setOption(option, { replaceMerge: ['series'] });
       have.inst.resize();
     } else {
@@ -852,8 +859,13 @@ function toast(msg) {
 }
 
 // ------------------------------------------------------------------ start
-const geo = await fetch('/app/vendor/sf.json').then((r) => r.json());
-echarts.registerMap('sf', geo);
+try {
+  const r = await fetch('/app/vendor/sf.json');
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  echarts.registerMap('sf', await r.json());
+} catch (err) {
+  console.warn('SF map unavailable', err);
+}
 init();
 const first = state.data.plants.find((p) => p.siteId === state.site && p.floor === 1 && status(p) === 'care') || plantsAt(state.site, 1)[0];
 state.plant = first.id;
