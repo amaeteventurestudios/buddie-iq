@@ -10,6 +10,7 @@ It is a static site with no build step and no runtime dependencies.
 | Platform demo (simulated readings) | `app/index.html`, `app/app.css`, `app/app.js` |
 | Renders, films, share image | `media/` |
 | Probe cutaway frames (scroll-driven) | `media/cut/000.webp` to `095.webp` |
+| Moving hardware loops (three.js, `render/scene.html` in project files) and platform screen loops (recorded from `/app/`) | `media/loops/` |
 | Plant care clips and the office hero (Pexels) | `media/clips/`, sources in `media/clips/SOURCES.md` |
 | Charts in the demo (Apache ECharts 6.1.0, Apache 2.0) | `app/vendor/echarts.min.js`, licence and NOTICE beside it |
 | San Francisco map (DataSF neighborhoods via Click That 'Hood, MIT) | `app/vendor/sf.json` |

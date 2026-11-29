@@ -78,7 +78,7 @@ const lazyFilm = (video) => {
   }, { rootMargin: '200px 0px' });
   vio.observe(video);
 };
-for (const v of document.querySelectorAll('.clip video, #floor-film')) lazyFilm(v);
+for (const v of document.querySelectorAll('.clip video, #floor-film, video[data-lazy]')) lazyFilm(v);
 const cio = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { for (const c of e.target.querySelectorAll('[data-clip]')) c.classList.add('in'); cio.unobserve(e.target); }
 }, { threshold: 0.15 });
@@ -142,4 +142,55 @@ if (cut && canvas && !reduce && !saveData) {
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// hero devices: play while the hero is on screen
+const heroVids = [...document.querySelectorAll('.hero-stage video')];
+if (heroVids.length) {
+  if (reduce) heroVids.forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  else new IntersectionObserver(([e]) => heroVids.forEach((v) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()))).observe(document.querySelector('.hero-stage'));
+}
+
+// platform showcase: each screen plays once, then the next tab takes over
+const pf = document.querySelector('[data-pf]');
+if (pf) {
+  const tabs = [...pf.querySelectorAll('[role=tab]')];
+  const vids = [...pf.querySelectorAll('.pf-films video')];
+  const copy = [...pf.querySelectorAll('.pf-copy article')];
+  const url = pf.querySelector('[data-pf-url]');
+  const names = ['portfolio', 'buildings', 'route', 'reports', 'devices'];
+  let cur = 0, visible = false, loaded = false;
+  const load = () => { if (loaded) return; loaded = true; vids.forEach((v) => { v.src = v.dataset.src; v.load(); }); };
+  const show = (i, user) => {
+    vids[cur].pause(); tabs[cur].style.setProperty('--p', 0);
+    cur = i;
+    tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+    vids.forEach((v, k) => v.classList.toggle('on', k === i));
+    copy.forEach((a, k) => a.classList.toggle('on', k === i));
+    url.textContent = `app.buddieiq.com / ${names[i]}`;
+    const v = vids[i]; v.currentTime = 0; v.loop = !!user && reduce;
+    if (visible && !reduce) v.play().catch(() => {});
+  };
+  vids.forEach((v, i) => {
+    v.addEventListener('timeupdate', () => { if (i === cur && v.duration) tabs[i].style.setProperty('--p', (v.currentTime / v.duration).toFixed(3)); });
+    v.addEventListener('ended', () => { if (i === cur) show((cur + 1) % vids.length); });
+  });
+  tabs.forEach((t, i) => t.addEventListener('click', () => show(i, true)));
+  pf.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return; e.preventDefault(); const n = (cur + d + tabs.length) % tabs.length; show(n, true); tabs[n].focus();
+  });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { load(); if (!reduce) vids[cur].play().catch(() => {}); } else vids[cur].pause();
+  }, { rootMargin: '150px 0px' }).observe(pf);
+}
+
+// solutions: the panel you point at, tap or tab to opens
+const sols = [...document.querySelectorAll('.sol-card')];
+const openSol = (c) => sols.forEach((s) => s.classList.toggle('on', s === c));
+for (const c of sols) {
+  c.addEventListener('mouseenter', () => openSol(c));
+  c.addEventListener('focus', () => openSol(c));
+  c.addEventListener('click', () => openSol(c));
 }
