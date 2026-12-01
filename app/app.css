@@ -410,3 +410,18 @@ td.acts .btn + .btn { margin-left: 6px; }
 .ev-k.cmd { background: var(--blue); }
 .ev-list .r { text-align: right; }
 .ev-k.command { background: var(--blue); }
+
+/* network details panel */
+.net-h { align-items: flex-start; }
+.net-h .kind { margin: 0 0 2px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--leaf); font-weight: 650; }
+.net-h h2 { margin: 0; }
+.net-h .sub { display: block; margin-top: 2px; }
+.net-h .btn { margin-left: auto; }
+.net-sub { margin: 14px 0 6px; color: var(--muted); font-size: 0.85rem; }
+.net-plants { list-style: none; margin: 0; padding: 0; }
+.net-plants li { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; font-size: 0.9rem; }
+.net-plants li:hover, .dev-list li[data-net]:hover { background: var(--hover); }
+.dev-list li[data-net] { cursor: pointer; }
+.net-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
+.net-dot.soon { background: var(--blue); } .net-dot.care { background: var(--amber); }
+.net-acts { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
