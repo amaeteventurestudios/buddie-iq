@@ -279,8 +279,10 @@ function mountCharts() {
 }
 function keepLayout(inst, series) {
   // Uses getModel(), which is ECharts internal API (checked on the pinned 6.1.0). Re-check after an upgrade.
-  let data; try { data = inst.getModel().getSeriesByIndex(0)?.getData(); } catch { return series; }
+  let data, model; try { model = inst.getModel().getSeriesByIndex(0); data = model?.getData(); } catch { return series; }
   if (!data) return series;
+  // Keep the user's pan and zoom too.
+  if (model.option.zoom != null) series = { ...series, zoom: model.option.zoom, center: model.option.center };
   const at = new Map();
   for (let i = 0; i < data.count(); i++) { const xy = data.getItemLayout(i); if (xy) at.set(data.getId(i), xy); }
   return { ...series, data: series.data.map((n) => { const xy = at.get(n.id); return xy ? { ...n, x: xy[0], y: xy[1] } : n; }) };
@@ -770,7 +772,7 @@ function netPanel(id) {
   if (site) {
     const ps = plantsAt(site.id), c = counts(ps), devs = D.devices.filter((x) => x.siteId === site.id);
     return head('Building', site.name, `${site.area} · ${site.floors} floor${site.floors > 1 ? 's' : ''}`) + `<div class="card-b">
-      ${facts([['Plants', ps.length], ['Need water now', c.care ? `<span class="pill care">${c.care}</span>` : '0'], ['Water within 24 h', c.soon], ['Healthy', c.ok], ['Hubs and extenders', devs.length], ['Devices online', `${devs.length} of ${devs.length}`]])}
+      ${facts([['Plants', ps.length], ['Need water now', c.care ? `<span class="pill care">${c.care}</span>` : '0'], ['Water within 24 h', c.soon], ['Healthy', c.ok], ['Hubs and extenders', devs.length], ['Devices online', `${devs.filter((x) => x.lastMin <= 30).length} of ${devs.length}`]])}
       ${list(ps, 'Driest plants first. Tap one to see it.')}
       <div class="net-acts"><button type="button" class="btn leaf" data-site="${site.id}">Open this building</button></div></div>`;
   }
@@ -778,7 +780,7 @@ function netPanel(id) {
     const ps = D.plants.filter((x) => x.hubId === dev.id), c = counts(ps), st = siteOf(dev.siteId);
     return head(dev.kind === 'Hub' ? 'Hub' : 'Extender', dev.id, `${st.name}, floor ${dev.floor}`) + `<div class="card-b">
       <p class="muted">${dev.kind === 'Hub' ? 'Plugs into a wall outlet and sends this floor\'s readings to Buddie IQ.' : 'Plugs into a wall outlet and reaches plants too far from the hub.'}</p>
-      ${facts([['Status', '<span class="pill ok">Online</span>'], ['Last heard', `${dev.lastMin} min ago`], ['Connects by', dev.conn], ['Plants it reads', ps.length], ['Need water now', c.care], ['Battery', 'None, plugged in']])}
+      ${facts([['Status', dev.lastMin > 30 ? '<span class="pill care">Offline</span>' : '<span class="pill ok">Online</span>'], ['Last heard', `${dev.lastMin} min ago`], ['Connects by', dev.conn], ['Plants it reads', ps.length], ['Need water now', c.care], ['Battery', 'None, plugged in']])}
       ${list(ps, 'Plants this device reads, driest first.')}
       <div class="net-acts"><button type="button" class="btn" data-net="${dev.siteId}">See the building</button></div></div>`;
   }
@@ -786,7 +788,7 @@ function netPanel(id) {
   const dryOn = s === 'care' ? 'Now' : fmtDate(state.t + daysLeft(plant) * DAY, { weekday: 'short', month: 'short', day: 'numeric' });
   return head('Plant', plant.sp.name, `${st.name} · ${plant.room}, floor ${plant.floor}`) + `<div class="card-b">
     <div class="big-read"><b>${pct(plant.m)}</b><span>soil moisture</span>${pill(s)}</div>
-    ${facts([['Needs water', dryOn], ['Last watered', ago(plant.lastWater)], ['Soil temperature', `${tempF(plant)} °F`], ['Read by', `<a href="#devices" data-net="${hub.id}">${hub.kind} ${hub.id}</a>`], ['Probe', plant.weak ? '<span class="pill soon">Weak signal</span>' : '<span class="pill ok">Online</span>'], ['Battery', 'None needed']])}
+    ${facts([['Needs water', dryOn], ['Last watered', ago(plant.lastWater)], ['Soil temperature', `${tempF(plant)} °F`], ['Read by', hub ? `<a href="#devices" data-net="${hub.id}">${hub.kind} ${hub.id}</a>` : 'Unknown'], ['Probe', plant.weak ? '<span class="pill soon">Weak signal</span>' : '<span class="pill ok">Online</span>'], ['Battery', 'None needed']])}
     <div class="net-acts"><button type="button" class="btn leaf" data-net-open="${plant.id}">Show on the floor plan</button></div></div>`;
 }
 
