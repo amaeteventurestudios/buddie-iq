@@ -768,17 +768,17 @@ function netPanel(id) {
   const head = (kind, title, sub) => `<div class="card-h net-h"><div><p class="kind">${kind}</p><h2>${title}</h2><span class="sub">${sub}</span></div><button type="button" class="btn sm" data-net-close>Close</button></div>`;
   const facts = (rows) => `<dl class="facts-l">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const counts = (ps) => { const c = { ok: 0, soon: 0, care: 0 }; ps.forEach((x) => c[status(x)]++); return c; };
-  const list = (ps, title) => !ps.length ? '' : `<p class="net-sub">${title}</p><ul class="net-plants">${ps.slice().sort((a, b) => a.m - b.m).slice(0, 8).map((x) => `<li data-net="${x.id}" tabindex="0" role="button"><span class="net-dot ${status(x)}"></span><span><b>${x.sp.name}</b><br><span class="muted">${x.room}, floor ${x.floor}</span></span><span class="r">${pct(x.m)}</span></li>`).join('')}</ul>`;
+  const list = (ps, title) => !ps.length ? '' : `<p class="net-sub">${title}</p><ul class="net-plants">${ps.slice().sort((a, b) => a.m - b.m).slice(0, 8).map((x) => `<li data-net="${x.id}" tabindex="0" role="button"><span class="net-dot ${status(x)}"></span><span><b>${esc(x.sp.name)}</b><br><span class="muted">${esc(x.room)}, floor ${x.floor}</span></span><span class="r">${pct(x.m)}</span></li>`).join('')}</ul>`;
   if (site) {
     const ps = plantsAt(site.id), c = counts(ps), devs = D.devices.filter((x) => x.siteId === site.id);
-    return head('Building', site.name, `${site.area} · ${site.floors} floor${site.floors > 1 ? 's' : ''}`) + `<div class="card-b">
+    return head('Building', site.name, `${esc(site.area)} · ${site.floors} floor${site.floors > 1 ? 's' : ''}`) + `<div class="card-b">
       ${facts([['Plants', ps.length], ['Need water now', c.care ? `<span class="pill care">${c.care}</span>` : '0'], ['Water within 24 h', c.soon], ['Healthy', c.ok], ['Hubs and extenders', devs.length], ['Devices online', `${devs.filter((x) => x.lastMin <= 30).length} of ${devs.length}`]])}
       ${list(ps, 'Driest plants first. Tap one to see it.')}
       <div class="net-acts"><button type="button" class="btn leaf" data-site="${site.id}">Open this building</button></div></div>`;
   }
   if (dev) {
     const ps = D.plants.filter((x) => x.hubId === dev.id), c = counts(ps), st = siteOf(dev.siteId);
-    return head(dev.kind === 'Hub' ? 'Hub' : 'Extender', dev.id, `${st.name}, floor ${dev.floor}`) + `<div class="card-b">
+    return head(dev.kind === 'Hub' ? 'Hub' : 'Extender', dev.id, `${esc(st.name)}, floor ${dev.floor}`) + `<div class="card-b">
       <p class="muted">${dev.kind === 'Hub' ? 'Plugs into a wall outlet and sends this floor\'s readings to Buddie IQ.' : 'Plugs into a wall outlet and reaches plants too far from the hub.'}</p>
       ${facts([['Status', dev.lastMin > 30 ? '<span class="pill care">Offline</span>' : '<span class="pill ok">Online</span>'], ['Last heard', `${dev.lastMin} min ago`], ['Connects by', dev.conn], ['Plants it reads', ps.length], ['Need water now', c.care], ['Battery', 'None, plugged in']])}
       ${list(ps, 'Plants this device reads, driest first.')}
@@ -786,7 +786,7 @@ function netPanel(id) {
   }
   const s = status(plant), hub = D.devices.find((x) => x.id === plant.hubId), st = siteOf(plant.siteId);
   const dryOn = s === 'care' ? 'Now' : fmtDate(state.t + daysLeft(plant) * DAY, { weekday: 'short', month: 'short', day: 'numeric' });
-  return head('Plant', plant.sp.name, `${st.name} · ${plant.room}, floor ${plant.floor}`) + `<div class="card-b">
+  return head('Plant', plant.sp.name, `${esc(st.name)} · ${esc(plant.room)}, floor ${plant.floor}`) + `<div class="card-b">
     <div class="big-read"><b>${pct(plant.m)}</b><span>soil moisture</span>${pill(s)}</div>
     ${facts([['Needs water', dryOn], ['Last watered', ago(plant.lastWater)], ['Soil temperature', `${tempF(plant)} °F`], ['Read by', hub ? `<a href="#devices" data-net="${hub.id}">${hub.kind} ${hub.id}</a>` : 'Unknown'], ['Probe', plant.weak ? '<span class="pill soon">Weak signal</span>' : '<span class="pill ok">Online</span>'], ['Battery', 'None needed']])}
     <div class="net-acts"><button type="button" class="btn leaf" data-net-open="${plant.id}">Show on the floor plan</button></div></div>`;
@@ -806,7 +806,7 @@ function viewDevices() {
   const devCards = state.data.devices.map((d) => {
     const s = siteOf(d.siteId);
     const heard = state.data.plants.filter((p) => p.hubId === d.id).length;
-    return `<li data-net="${d.id}" tabindex="0" role="button"><span class="dv-ic ${d.kind === 'Hub' ? 'hub' : 'ext'}"></span><span class="dv-t"><b>${d.id}</b><span>${s.area}, floor ${d.floor}</span></span><span class="dv-m">${heard} probes<br><span>${d.conn} · ${d.lastMin} min ago</span></span><span class="pill ok">Online</span></li>`;
+    return `<li data-net="${d.id}" tabindex="0" role="button"><span class="dv-ic ${d.kind === 'Hub' ? 'hub' : 'ext'}"></span><span class="dv-t"><b>${d.id}</b><span>${s.area}, floor ${d.floor}</span></span><span class="dv-m">${heard} probes<br><span>${d.conn} · ${d.lastMin} min ago</span></span>${d.lastMin > 30 ? '<span class="pill care">Offline</span>' : '<span class="pill ok">Online</span>'}</li>`;
   }).join('');
   return `<dl class="kpis">
     ${kpi('Probes', probes, '', 'no batteries to change')}
