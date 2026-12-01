@@ -871,6 +871,44 @@ function liveFrame(body) {
   return sub + note + body();
 }
 
+const CMD_NAME = { read_now: 'Check now', identify: 'Blink light', rescan: 'Look for plants', set_interval: 'Change check-in time', get_logs: 'Get hub notes', reboot: 'Restart', probe_read: 'Check plant now', probe_config: 'Change plant settings', probe_forget: 'Remove plant', probe_adopt: 'Move plant' };
+function cmdDone(name, r = {}) {
+  if (name === 'read_now') return `Fresh readings from ${r.readings} plants`;
+  if (name === 'identify') return `The hub light is blinking for ${r.blinking_for_s || 30} seconds`;
+  if (name === 'rescan') return `The hub can reach ${r.probes_in_range} plants`;
+  if (name === 'probe_read') return r.moisture == null ? 'Fresh reading received' : `Soil moisture right now: ${Math.round(r.moisture)}%`;
+  return 'Done';
+}
+function cmdBtn(kind, id, name, label = CMD_NAME[name], extra = '') {
+  return `<button type="button" class="btn sm${extra}" data-cmd="${name}" data-kind="${kind}" data-id="${esc(id)}">${label}</button>`;
+}
+async function sendCmd(btn) {
+  const { cmd, kind, id } = btn.dataset;
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const r = await fetch(`/api/demo/${kind}/${encodeURIComponent(id)}/commands`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: cmd }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 429) toast('Too many tries. Wait a minute and try again.');
+    else if (r.status === 409) toast('That hub is offline right now, so it cannot answer.');
+    else if (!r.ok) toast('That did not work. Please try again.');
+    else if (j.state === 'ok') toast(cmdDone(cmd, j.result || {}));
+    else if (j.state === 'error') toast(`The hub could not do that: ${j.error}`);
+    else toast('Sent. The hub has not answered yet.');
+  } catch { toast('Could not reach our servers. Please try again.'); }
+  btn.disabled = false; btn.textContent = old;
+  if (kind === 'plants') delete live.hist[id];
+  fetchLive();
+}
+function cmdHistory(d) {
+  const st = { ok: '<span class="pill ok">Done</span>', error: '<span class="pill care">Could not do it</span>', timeout: '<span class="pill care">No answer</span>', sent: '<span class="pill soon">Waiting</span>' };
+  const hubName = (id) => { const h = d.hubs.find((x) => x.id === id); return h?.name ? `${h.name}, ${siteName(h.site_id)}` : id; };
+  const plantName = (id) => { const p = d.plants.find((x) => x.id === id); return p ? `${p.plant || 'Plant'}, ${p.zone}` : id; };
+  const items = (d.commands || []).map((c) => `<li><span class="ev-k cmd"></span><span><b>${esc(CMD_NAME[c.name] || c.name)}</b> ${c.probe_id ? esc(plantName(c.probe_id)) : esc(hubName(c.hub_id))}<br><span class="muted">${c.state === 'ok' ? esc(cmdDone(c.name, c.result || {})) : esc(c.error || '')}</span></span><span class="muted r">${st[c.state] || esc(c.state)}<br>${since(c.created_at)}</span></li>`).join('');
+  return `<section class="card" style="margin-top:14px"><div class="card-h"><h2>Remote actions</h2><span class="sub">Every action sent to a hub, and what it said back.</span></div>
+    ${items ? `<ul class="ev-list">${items}</ul>` : '<div class="card-b"><p class="muted">Nothing sent yet. Use the buttons above to try it.</p></div>'}</section>`;
+}
+
 function viewHubs() {
   return liveFrame(() => {
     const d = live.data;
@@ -885,7 +923,8 @@ function viewHubs() {
       <td>${signal(h.wifi_rssi)}</td>
       <td>${esc(h.fw_version || '-')}</td>
       <td>${h.online ? `Up ${upFor(h.uptime_s)}` : `Last seen ${since(h.last_seen)}`}</td>
-      <td>${h.online ? '<span class="pill ok">Online</span>' : '<span class="pill care">Offline</span>'}</td></tr>`).join('');
+      <td>${h.online ? '<span class="pill ok">Online</span>' : '<span class="pill care">Offline</span>'}</td>
+      <td class="acts">${h.online ? ['read_now', 'identify', 'rescan'].map((n) => cmdBtn('hubs', h.id, n)).join('') : '<span class="muted">Offline</span>'}</td></tr>`).join('');
     const per = d.sites.map((s) => [s.name, s.hubs_online, s.hubs - s.hubs_online]);
     return `<dl class="kpis">
       ${kpi('Hubs online', `${on}<small>of ${d.hubs.length}</small>`, on === d.hubs.length ? 'good' : 'warn')}
@@ -917,9 +956,10 @@ function viewHubs() {
       </section>
     </div>
     <section class="card" style="margin-top:14px">
-      <div class="card-h"><h2>Every hub and extender</h2><span class="sub">Plug-in devices. Wi-Fi signal, firmware and uptime as each one last reported.</span></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Device</th><th>Building</th><th>Type</th><th class="r">Plants</th><th>Signal</th><th>Firmware</th><th>Uptime</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
-    </section>`;
+      <div class="card-h"><h2>Every hub and extender</h2><span class="sub">Plug-in devices. Use the buttons to reach any hub from here: get fresh readings, blink its light so staff can find it, or have it look for plants.</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Device</th><th>Building</th><th>Type</th><th class="r">Plants</th><th>Signal</th><th>Firmware</th><th>Uptime</th><th>Status</th><th>Remote control</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </section>
+    ${cmdHistory(d)}`;
   });
 }
 
@@ -961,7 +1001,7 @@ function viewUpdates() {
         <p class="muted">${u.done} of ${u.hubs} devices updated${u.in_progress ? `, ${u.in_progress} in progress` : ''}${u.failed ? `, ${u.failed} kept their current version after a failed install` : ''}</p></li>`;
     }).join('');
     const ev = d.events.map((e) => {
-      const t = e.kind === 'ota' ? `Update ${esc(e.detail?.state || '')}` : e.kind === 'fw_changed' ? `Now on ${esc(e.detail?.to || '')}` : e.kind === 'online' ? 'Came online' : e.kind === 'offline' ? 'Went offline' : esc(e.kind);
+      const t = e.kind === 'ota' ? `Update ${esc(e.detail?.state || '')}` : e.kind === 'fw_changed' ? `Now on ${esc(e.detail?.to || '')}` : e.kind === 'online' ? 'Came online' : e.kind === 'offline' ? 'Went offline' : e.kind === 'command' ? `Remote action: ${esc(CMD_NAME[e.detail?.name] || e.detail?.name || '')}` : esc(e.kind);
       return `<li><span class="ev-k ${esc(e.kind)}"></span><span><b>${esc(e.hub_id)}</b> ${t}</span><span class="muted">${since(e.time)}</span></li>`;
     }).join('');
     return `<dl class="kpis">
@@ -1021,7 +1061,7 @@ function viewPlants() {
       <section class="card"><div class="card-h"><h2>Plants in ${esc(siteName(live.site))}</h2><span class="sub">Closest to needing water first. Tap a plant.</span></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Plant</th><th>Soil moisture</th><th class="r"></th><th>Status</th><th>Last reading</th></tr></thead><tbody>${rows}</tbody></table></div></section>
       <section class="card plant-live">${sel ? `<div class="card-h"><h2>${esc(sel.plant || 'Plant')}</h2><span class="sub">${esc(sel.zone)}</span><span class="right">${livePill(liveStatus(sel))}</span></div>
-        <div class="card-b"><p class="muted">Last 7 days. The dashed line is this plant's watering level (${Math.round(sel.dry_below)}%).</p></div>${chart}` : ''}</section>
+        <div class="card-b"><p class="muted">Last 7 days. The dashed line is this plant's watering level (${Math.round(sel.dry_below)}%).</p>${cmdBtn('plants', sel.id, 'probe_read', 'Check this plant now', ' leaf')}</div>${chart}` : ''}</section>
     </div>`;
   });
 }
@@ -1082,6 +1122,8 @@ $view.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#print')) window.print();
+  const cb = e.target.closest('[data-cmd]');
+  if (cb) { if (!cb.disabled) sendCmd(cb); return; }
   const lp = e.target.closest('[data-live-plant]');
   if (lp) {
     const p = live.data?.plants.find((x) => x.id === lp.dataset.livePlant);

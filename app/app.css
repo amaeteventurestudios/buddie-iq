@@ -401,3 +401,12 @@ body.is-live .time-ctl, body.is-live .now { display: none; }
   .live-tabs a { padding: 7px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
   .live-tabs a[aria-current='page'] { background: var(--leaf-dim); color: var(--leaf); }
 }
+
+/* remote control */
+.btn.sm { height: 28px; padding: 0 10px; font-size: 0.8rem; }
+td.acts { white-space: nowrap; }
+td.acts .btn + .btn { margin-left: 6px; }
+.plant-live .card-b .btn { margin-top: 10px; }
+.ev-k.cmd { background: var(--blue); }
+.ev-list .r { text-align: right; }
+.ev-k.command { background: var(--blue); }
