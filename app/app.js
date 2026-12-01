@@ -1,6 +1,7 @@
 // Buddie IQ platform demo.
 // Everything here is simulated in the browser: sites, plants, readings and care events.
-// No customer data, no network calls.
+// No customer data. The Live system views (hubs, alerts, updates, plants) read the
+// running backend's public demo feed instead; the hubs behind it are simulated too.
 
 // ------------------------------------------------------------------ random
 function rng(seed) {
@@ -202,7 +203,7 @@ const pill = (s) => ({ ok: '<span class="pill ok">Healthy</span>', soon: '<span 
 const colorOf = (s) => ({ ok: '#4fe08a', soon: '#7cc4ff', care: '#f2b33d' })[s];
 
 const $view = document.getElementById('view');
-const titles = { portfolio: 'Portfolio', building: 'Buildings', route: "Today's route", reports: 'Reports', devices: 'Devices' };
+const titles = { portfolio: 'Portfolio', building: 'Buildings', route: "Today's route", reports: 'Reports', devices: 'Devices', hubs: 'Live hubs', alerts: 'Alerts', updates: 'Firmware updates', plants: 'Live plants' };
 
 // ------------------------------------------------------------------ route
 function route() {
@@ -792,14 +793,260 @@ function viewDevices() {
   </div>`;
 }
 
+// ------------------------------------------------------------------ live system
+// These views read the running Buddie IQ backend through its public, read-only demo feed.
+// The fleet behind it is simulated hubs on our server, sending readings every few seconds.
+const LIVE_VIEWS = new Set(['hubs', 'alerts', 'updates', 'plants']);
+const live = { data: null, err: null, loading: false, timer: null, site: null, plant: null, hist: {}, histErr: null };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const since = (t) => {
+  if (!t) return 'Never';
+  const s = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 1000));
+  if (s < 60) return `${s} s ago`;
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} d ago`;
+};
+const upFor = (sec) => (sec == null ? '' : sec < 3600 ? `${Math.round(sec / 60)} min` : sec < 86400 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
+const STALE_MIN = 30;
+function liveStatus(p) {
+  if (p.last_moisture == null) return 'none';
+  if (p.last_moisture < p.dry_below) return 'care';
+  if (p.last_moisture < p.dry_below + 8) return 'soon';
+  return 'ok';
+}
+const livePill = (s) => s === 'none' ? '<span class="pill">No reading yet</span>' : pill(s);
+const siteName = (id) => live.data?.sites.find((s) => s.id === id)?.name || id;
+function signal(rssi) {
+  if (rssi == null) return '<span class="sig" aria-label="Signal unknown"></span>';
+  const bars = rssi > -55 ? 4 : rssi > -65 ? 3 : rssi > -75 ? 2 : 1;
+  return `<span class="sig" title="${rssi} dBm" aria-label="Wi-Fi signal ${bars} of 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= bars ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function liveAlerts(d = live.data) {
+  if (!d) return { dry: [], quiet: [], hubs: [] };
+  const cut = Date.now() - STALE_MIN * 60 * 1000;
+  return {
+    dry: d.plants.filter((p) => liveStatus(p) === 'care').sort((a, b) => (a.last_moisture - a.dry_below) - (b.last_moisture - b.dry_below)),
+    quiet: d.plants.filter((p) => !p.last_seen || new Date(p.last_seen).getTime() < cut),
+    hubs: d.hubs.filter((h) => !h.online),
+  };
+}
+
+async function fetchLive() {
+  if (live.loading) return;
+  live.loading = true;
+  try {
+    const r = await fetch('/api/demo/summary', { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    live.data = await r.json();
+    live.err = null;
+  } catch (e) {
+    live.err = e.message || 'unreachable';
+  } finally {
+    live.loading = false;
+  }
+  updateCounts();
+  if (LIVE_VIEWS.has(state.view)) render();
+}
+async function fetchHistory(id) {
+  try {
+    const r = await fetch(`/api/demo/plants/${encodeURIComponent(id)}/history?days=7`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    live.hist[id] = (await r.json()).points;
+    live.histErr = null;
+  } catch (e) { live.histErr = e.message; }
+  if (state.view === 'plants' && live.plant === id) render();
+}
+function livePolling(on) {
+  clearInterval(live.timer);
+  live.timer = null;
+  if (on) { fetchLive(); live.timer = setInterval(fetchLive, 10000); }
+}
+
+function liveFrame(body) {
+  if (live.err && !live.data) return `<section class="card"><div class="card-b"><h2>The live system is not answering</h2><p class="muted">We could not reach it (${esc(live.err)}). It retries every 10 seconds.</p></div></section>`;
+  if (!live.data) return '<section class="card"><div class="card-b"><p class="muted">Connecting to the live system...</p></div></section>';
+  const sub = `<nav class="live-tabs" aria-label="Live system">${[['hubs', 'Hubs'], ['alerts', 'Alerts'], ['updates', 'Updates'], ['plants', 'Plants']].map(([v, n]) => `<a href="#${v}"${state.view === v ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+  const note = `<p class="live-note"><span class="dot"></span>Live from our servers: ${live.data.hubs.length} simulated hubs in ${live.data.sites.length} buildings, updated ${since(live.data.generated_at)}${live.err ? ' (last refresh failed, retrying)' : ''}.</p>`;
+  return sub + note + body();
+}
+
+function viewHubs() {
+  return liveFrame(() => {
+    const d = live.data;
+    const on = d.hubs.filter((h) => h.online).length;
+    const vers = {}; d.hubs.forEach((h) => { vers[h.fw_version || 'unknown'] = (vers[h.fw_version || 'unknown'] || 0) + 1; });
+    const reporting = d.plants.filter((p) => p.last_seen && Date.now() - new Date(p.last_seen).getTime() < STALE_MIN * 60000).length;
+    const rows = d.hubs.slice().sort((a, b) => siteName(a.site_id).localeCompare(siteName(b.site_id)) || a.id.localeCompare(b.id)).map((h) => `<tr>
+      <td><b>${esc(h.name || h.id)}</b><br><span class="muted">${esc(h.id)}</span></td>
+      <td>${esc(siteName(h.site_id))}</td>
+      <td>${h.kind === 'extender' ? 'Extender' : 'Hub'}</td>
+      <td class="r">${h.probes}</td>
+      <td>${signal(h.wifi_rssi)}</td>
+      <td>${esc(h.fw_version || '-')}</td>
+      <td>${h.online ? `Up ${upFor(h.uptime_s)}` : `Last seen ${since(h.last_seen)}`}</td>
+      <td>${h.online ? '<span class="pill ok">Online</span>' : '<span class="pill care">Offline</span>'}</td></tr>`).join('');
+    const per = d.sites.map((s) => [s.name, s.hubs_online, s.hubs - s.hubs_online]);
+    return `<dl class="kpis">
+      ${kpi('Hubs online', `${on}<small>of ${d.hubs.length}</small>`, on === d.hubs.length ? 'good' : 'warn')}
+      ${kpi('Plants reporting', `${reporting}<small>of ${d.plants.length}</small>`, reporting === d.plants.length ? 'good' : '')}
+      ${kpi('Readings, last 24 h', Number(d.readings_24h).toLocaleString('en-US'))}
+      ${kpi('Firmware versions', Object.keys(vers).length, '', Object.keys(vers).sort().join(', '))}
+    </dl>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-h"><h2>Hubs by building</h2></div>
+        ${ec('lh-sites', base({
+          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#101715', borderColor: '#24302c', textStyle: { color: C.ink, fontFamily: FONT } },
+          legend: { top: 6, right: 12, itemWidth: 9, itemHeight: 9, icon: 'circle', textStyle: { color: C.muted, fontSize: 11.5 } },
+          grid: { left: 12, right: 18, top: 40, bottom: 10, containLabel: true },
+          xAxis: axisY({ type: 'value', minInterval: 1 }),
+          yAxis: axisX({ type: 'category', data: per.map((x) => x[0]), axisLabel: { color: C.muted, fontSize: 11.5 } }),
+          series: [['Online', 1, C.leaf], ['Offline', 2, C.amber]].map(([n, i, col]) => ({ name: n, type: 'bar', stack: 'h', data: per.map((x) => x[i]), barWidth: 14, itemStyle: { color: col, borderRadius: 2 } })),
+        }), 'ec-mid')}
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Firmware across the fleet</h2></div>
+        ${ec('lh-fw', base({
+          tooltip: { trigger: 'item', backgroundColor: '#101715', borderColor: '#24302c', textStyle: { color: C.ink, fontFamily: FONT } },
+          legend: { bottom: 4, left: 'center', itemWidth: 9, itemHeight: 9, icon: 'circle', textStyle: { color: C.muted, fontSize: 11.5 } },
+          series: [{ type: 'pie', radius: ['50%', '74%'], center: ['50%', '44%'], padAngle: 2, itemStyle: { borderRadius: 4 },
+            label: { show: true, position: 'center', formatter: () => `${d.hubs.length}\ndevices`, color: C.ink, fontSize: 17, fontWeight: 650, lineHeight: 22 },
+            data: Object.entries(vers).sort().map(([k, v], i) => ({ name: `v${k}`, value: v, itemStyle: { color: [C.leaf, C.blue, C.amber, '#2f8a58'][i % 4] } })) }],
+        }), 'ec-mid')}
+      </section>
+    </div>
+    <section class="card" style="margin-top:14px">
+      <div class="card-h"><h2>Every hub and extender</h2><span class="sub">Plug-in devices. Wi-Fi signal, firmware and uptime as each one last reported.</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Device</th><th>Building</th><th>Type</th><th class="r">Plants</th><th>Signal</th><th>Firmware</th><th>Uptime</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </section>`;
+  });
+}
+
+function viewAlerts() {
+  return liveFrame(() => {
+    const a = liveAlerts();
+    const plantRow = (p, why) => `<tr class="link" data-live-plant="${esc(p.id)}" tabindex="0">
+      <td><b>${esc(p.plant || 'Plant')}</b><br><span class="muted">${esc(p.label)}</span></td>
+      <td>${esc(siteName(p.site_id))}<br><span class="muted">${esc(p.zone)}</span></td>
+      <td class="r">${p.last_moisture == null ? '-' : `${Math.round(p.last_moisture)}%`}<br><span class="muted">water below ${Math.round(p.dry_below)}%</span></td>
+      <td>${why}</td><td>${since(p.last_seen)}</td></tr>`;
+    const hubRow = (h) => `<tr><td><b>${esc(h.name || h.id)}</b><br><span class="muted">${esc(h.id)}</span></td><td>${esc(siteName(h.site_id))}</td><td>${h.probes} plants</td><td><span class="pill care">Offline</span></td><td>${since(h.last_seen)}</td></tr>`;
+    const block = (title, sub, head, rows, empty) => `<section class="card" style="margin-top:14px"><div class="card-h"><h2>${title}</h2><span class="sub">${sub}</span></div>${rows ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card-b"><p class="muted">${empty}</p></div>`}</section>`;
+    return `<dl class="kpis">
+      ${kpi('Need water now', a.dry.length, a.dry.length ? 'warn' : 'good')}
+      ${kpi('Plants gone quiet', a.quiet.length, a.quiet.length ? 'warn' : 'good', `no reading for ${STALE_MIN} min`)}
+      ${kpi('Hubs offline', a.hubs.length, a.hubs.length ? 'warn' : 'good')}
+      ${kpi('Buildings affected', new Set([...a.dry, ...a.quiet, ...a.hubs].map((x) => x.site_id)).size)}
+    </dl>
+    ${block('Needs water', 'Below the level set for that plant. Tap one to see its last 7 days.', '<th>Plant</th><th>Where</th><th class="r">Soil moisture</th><th>Why</th><th>Last reading</th>',
+      a.dry.map((p) => plantRow(p, '<span class="pill care">Needs water</span>')).join(''), 'Every plant is above its watering level right now.')}
+    ${block('Gone quiet', 'Plants the hubs have not heard from recently.', '<th>Plant</th><th>Where</th><th class="r">Last moisture</th><th>Why</th><th>Last reading</th>',
+      a.quiet.map((p) => plantRow(p, '<span class="pill soon">No recent reading</span>')).join(''), 'Every plant has reported in the last 30 minutes.')}
+    ${block('Hubs offline', 'A hub that stops talking is flagged within minutes.', '<th>Device</th><th>Building</th><th>Covers</th><th>Status</th><th>Last seen</th>',
+      a.hubs.map(hubRow).join(''), 'All hubs and extenders are online.')}`;
+  });
+}
+
+function viewUpdates() {
+  return liveFrame(() => {
+    const d = live.data;
+    const latest = d.hubs.map((h) => h.fw_version).filter(Boolean).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+    const onLatest = d.hubs.filter((h) => h.fw_version === latest).length;
+    const rollouts = d.updates.map((u) => {
+      const pctDone = u.hubs ? Math.round((u.done / u.hubs) * 100) : 0;
+      return `<li class="ro"><div class="ro-h"><b>Version ${esc(u.version)}</b><span class="muted">started ${since(u.created_at)}</span>
+        <span class="pill ${u.state === 'done' ? 'ok' : u.state === 'active' ? 'soon' : ''}">${{ done: 'Finished', active: 'Rolling out', paused: 'Paused', cancelled: 'Cancelled' }[u.state] || esc(u.state)}</span></div>
+        <div class="ro-bar"><i style="width:${pctDone}%"></i></div>
+        <p class="muted">${u.done} of ${u.hubs} devices updated${u.in_progress ? `, ${u.in_progress} in progress` : ''}${u.failed ? `, ${u.failed} kept their current version after a failed install` : ''}</p></li>`;
+    }).join('');
+    const ev = d.events.map((e) => {
+      const t = e.kind === 'ota' ? `Update ${esc(e.detail?.state || '')}` : e.kind === 'fw_changed' ? `Now on ${esc(e.detail?.to || '')}` : e.kind === 'online' ? 'Came online' : e.kind === 'offline' ? 'Went offline' : esc(e.kind);
+      return `<li><span class="ev-k ${esc(e.kind)}"></span><span><b>${esc(e.hub_id)}</b> ${t}</span><span class="muted">${since(e.time)}</span></li>`;
+    }).join('');
+    return `<dl class="kpis">
+      ${kpi('Latest firmware', latest ? `v${esc(latest)}` : '-')}
+      ${kpi('Devices on latest', `${onLatest}<small>of ${d.hubs.length}</small>`, onLatest === d.hubs.length ? 'good' : '')}
+      ${kpi('Rollouts', d.updates.length)}
+      ${kpi('Visits needed to update', 0, 'good', 'updates go over the air')}
+    </dl>
+    <div class="grid-2">
+      <section class="card"><div class="card-h"><h2>Rollouts</h2><span class="sub">Every release is signed. Each device checks it before installing and falls back if the new version fails to start.</span></div>
+        ${rollouts ? `<ul class="ro-list">${rollouts}</ul>` : '<div class="card-b"><p class="muted">No rollouts yet. Every device runs the version it shipped with.</p></div>'}</section>
+      <section class="card"><div class="card-h"><h2>Device activity</h2></div>
+        ${ev ? `<ul class="ev-list">${ev}</ul>` : '<div class="card-b"><p class="muted">Nothing yet.</p></div>'}</section>
+    </div>`;
+  });
+}
+
+function viewPlants() {
+  return liveFrame(() => {
+    const d = live.data;
+    if (!live.site || !d.sites.some((s) => s.id === live.site)) live.site = d.sites[0]?.id;
+    const ps = d.plants.filter((p) => p.site_id === live.site);
+    if (!live.plant || !ps.some((p) => p.id === live.plant)) live.plant = (ps.find((p) => liveStatus(p) === 'care') || ps[0])?.id;
+    const sel = ps.find((p) => p.id === live.plant);
+    if (sel && !live.hist[sel.id]) fetchHistory(sel.id);
+    const cnt = { ok: 0, soon: 0, care: 0, none: 0 }; ps.forEach((p) => cnt[liveStatus(p)]++);
+    const rows = ps.slice().sort((a, b) => (a.last_moisture ?? 999) - a.dry_below - ((b.last_moisture ?? 999) - b.dry_below)).map((p) => {
+      const st = liveStatus(p);
+      const m = p.last_moisture == null ? 0 : Math.round(p.last_moisture);
+      return `<tr class="link${p.id === live.plant ? ' sel' : ''}" data-live-plant="${esc(p.id)}" tabindex="0">
+        <td><b>${esc(p.plant || 'Plant')}</b><br><span class="muted">${esc(p.zone)}</span></td>
+        <td><span class="lbar"><i style="width:${m}%;background:${colorOf(st === 'none' ? 'ok' : st)}"></i></span></td>
+        <td class="r">${p.last_moisture == null ? '-' : `${m}%`}</td>
+        <td>${livePill(st)}</td><td>${since(p.last_seen)}</td></tr>`;
+    }).join('');
+    const h = sel ? live.hist[sel.id] : null;
+    const chart = !sel ? '' : !h ? `<div class="card-b"><p class="muted">${live.histErr ? 'History unavailable right now.' : 'Loading history...'}</p></div>` : ec(`lp-${sel.id}`, base({
+      grid: { left: 12, right: 18, top: 30, bottom: 10, containLabel: true },
+      legend: { top: 4, right: 12, itemWidth: 12, itemHeight: 3, textStyle: { color: C.muted, fontSize: 11.5 }, data: ['Soil moisture', 'Low to high'] },
+      xAxis: axisX({ type: 'time' }),
+      yAxis: axisY({ type: 'value', min: 0, max: 100, axisLabel: { color: C.faint, fontSize: 11, formatter: '{value}%' } }),
+      series: [
+        { name: 'Range', type: 'line', data: h.map((x) => [x.time, x.moisture_min]), stack: 'r', lineStyle: { opacity: 0 }, showSymbol: false, silent: true, tooltip: { show: false } },
+        { name: 'Low to high', type: 'line', data: h.map((x) => [x.time, +(x.moisture_max - x.moisture_min).toFixed(1)]), stack: 'r', lineStyle: { opacity: 0 }, showSymbol: false, areaStyle: { color: 'rgba(79,224,138,.12)' }, tooltip: { show: false } },
+        { name: 'Soil moisture', type: 'line', data: h.map((x) => [x.time, +x.moisture.toFixed(1)]), showSymbol: h.length < 30, symbolSize: 5, itemStyle: { color: C.leaf }, smooth: 0.15, lineStyle: { color: C.leaf, width: 2.2 },
+          markLine: { silent: true, symbol: 'none', label: { formatter: 'Water below', position: 'insideStartTop', color: C.amber, fontSize: 11 }, lineStyle: { color: C.amber, type: [4, 4] }, data: [{ yAxis: sel.dry_below }] } },
+      ],
+    }), 'ec-mid');
+    return `<div class="toolbar"><label for="live-site">Building</label><select id="live-site">${d.sites.map((s) => `<option value="${esc(s.id)}"${s.id === live.site ? ' selected' : ''}>${esc(s.name)} (${s.plants})</option>`).join('')}</select></div>
+    <dl class="kpis">
+      ${kpi('Plants', ps.length)}
+      ${kpi('Healthy', cnt.ok, 'good')}
+      ${kpi('Water within a day', cnt.soon)}
+      ${kpi('Need water now', cnt.care, cnt.care ? 'warn' : 'good')}
+    </dl>
+    <div class="grid-2">
+      <section class="card"><div class="card-h"><h2>Plants in ${esc(siteName(live.site))}</h2><span class="sub">Closest to needing water first. Tap a plant.</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Plant</th><th>Soil moisture</th><th class="r"></th><th>Status</th><th>Last reading</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      <section class="card plant-live">${sel ? `<div class="card-h"><h2>${esc(sel.plant || 'Plant')}</h2><span class="sub">${esc(sel.zone)}</span><span class="right">${livePill(liveStatus(sel))}</span></div>
+        <div class="card-b"><p class="muted">Last 7 days. The dashed line is this plant's watering level (${Math.round(sel.dry_below)}%).</p></div>${chart}` : ''}</section>
+    </div>`;
+  });
+}
+
+function updateCounts() {
+  const n = state.data ? route().reduce((a, x) => a + x.care.length, 0) : 0;
+  for (const c of document.querySelectorAll('[data-count]')) { c.textContent = n; c.classList.toggle('zero', n === 0); }
+  const a = liveAlerts();
+  const k = a.dry.length + a.quiet.length + a.hubs.length;
+  for (const c of document.querySelectorAll('[data-alerts]')) { c.textContent = live.data ? k : ''; c.classList.toggle('zero', !k); c.hidden = !live.data; }
+}
+
 // ------------------------------------------------------------------ shell
-const VIEWS = { portfolio: viewPortfolio, building: viewBuilding, route: viewRoute, reports: viewReports, devices: viewDevices };
+const VIEWS = { portfolio: viewPortfolio, building: viewBuilding, route: viewRoute, reports: viewReports, devices: viewDevices, hubs: viewHubs, alerts: viewAlerts, updates: viewUpdates, plants: viewPlants };
 
 function render() {
   document.getElementById('now').textContent = nowLabel();
   document.getElementById('view-title').textContent = titles[state.view];
-  const n = route().reduce((a, x) => a + x.care.length, 0);
-  for (const c of document.querySelectorAll('[data-count]')) { c.textContent = n; c.classList.toggle('zero', n === 0); }
+  const isLive = LIVE_VIEWS.has(state.view);
+  document.body.classList.toggle('is-live', isLive);
+  const badge = document.querySelector('.top .badge');
+  badge.textContent = isLive ? 'Live system' : 'Simulated data';
+  badge.title = isLive ? 'Read live from the Buddie IQ backend. The hubs sending it are simulated.' : 'All readings in this view are simulated in your browser';
+  badge.classList.toggle('live', isLive);
+  updateCounts();
   for (const a of document.querySelectorAll('[data-view]')) {
     if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -813,6 +1060,7 @@ let enterT = null;
 function go(view) {
   const changed = state.view !== view;
   state.view = Object.prototype.hasOwnProperty.call(VIEWS, view) ? view : 'portfolio';
+  if (LIVE_VIEWS.has(state.view)) { if (!live.timer) livePolling(true); if (state.playing) setPlaying(false); } else if (live.timer) livePolling(false);
   render();
   if (changed) { $view.classList.remove('enter'); void $view.offsetWidth; $view.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => $view.classList.remove('enter'), 900); }
 }
@@ -834,13 +1082,19 @@ $view.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#print')) window.print();
+  const lp = e.target.closest('[data-live-plant]');
+  if (lp) {
+    const p = live.data?.plants.find((x) => x.id === lp.dataset.livePlant);
+    if (p) { live.site = p.site_id; live.plant = p.id; if (state.view !== 'plants') location.hash = 'plants'; else render(); }
+  }
 });
 $view.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-plant]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-plant], [data-live-plant]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
 $view.addEventListener('change', (e) => {
   if (e.target.id === 'site-sel') { state.site = e.target.value; state.floor = 1; state.plant = null; render(); }
   if (e.target.id === 'rep-sel') { state.reportSite = e.target.value; render(); }
+  if (e.target.id === 'live-site') { live.site = e.target.value; live.plant = null; render(); }
 });
 
 let timer = null;
@@ -879,6 +1133,7 @@ if (typeof echarts === 'undefined') {
   const first = state.data.plants.find((p) => p.siteId === state.site && p.floor === 1 && status(p) === 'care') || plantsAt(state.site, 1)[0];
   state.plant = first.id;
   go(location.hash.slice(1) || 'portfolio');
+  if (!live.timer) fetchLive(); // fills the Alerts count in the menu
   // The map file loads after the first screen, then the map cards redraw.
   fetch('/app/vendor/sf.json')
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
