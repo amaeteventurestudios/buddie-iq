@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buddie IQ platform | Live demo</title>
-<meta name="description" content="Try the Buddie IQ platform for plant care teams: portfolio, building view, daily route and proof-of-care reports, running on simulated readings.">
+<meta name="description" content="Try the Buddie IQ platform for plant care teams: portfolio, building view, daily route, proof-of-care reports, and a live view of hubs, alerts and firmware updates. All plants and hubs are simulated.">
 <meta property="og:title" content="Buddie IQ platform | Live demo">
 <meta property="og:description" content="Portfolio, building view, daily route and proof-of-care reports for plant care teams. Runs on simulated readings.">
 <meta property="og:image" content="https://buddieiq.com/media/og.jpg?v=3">
@@ -31,8 +31,15 @@
       <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Reports</a>
       <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 15.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Devices</a>
     </nav>
+    <p class="nav-group"><span class="dot" aria-hidden="true"></span>Live system</p>
+    <nav class="nav" aria-label="Live system">
+      <a href="#hubs" data-view="hubs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="9" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 6.5a4.5 4.5 0 0 1 6 0M6.5 4a8 8 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="1.3" fill="currentColor"/></svg>Live hubs</a>
+      <a href="#alerts" data-view="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Alerts<span class="count" data-alerts hidden></span></a>
+      <a href="#updates" data-view="updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Firmware updates</a>
+      <a href="#plants" data-view="plants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14c-5 0-7.5-3.2-7.5-8 5 0 7.5 3.2 7.5 8zM12 12c0-4 2-6.5 6.5-6.5 0 4-2 6.5-6.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Live plants</a>
+    </nav>
     <div class="side-foot">
-      <p class="demo-note"><b>Demo.</b> Every reading here is simulated. Nothing is a real customer or a real measurement.</p>
+      <p class="demo-note"><b>Demo.</b> No real customers or plants. The top views run in your browser. The Live system views read our running backend, fed by simulated hubs.</p>
       <a class="back" href="/">&larr; buddieiq.com</a>
     </div>
   </aside>
@@ -64,6 +71,7 @@
   <a href="#route" data-view="route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Route</span><span class="count" data-count>0</span></a>
   <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Reports</span></a>
   <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 15.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Devices</span></a>
+  <a href="#hubs" data-view="hubs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="9" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 6.5a4.5 4.5 0 0 1 6 0M6.5 4a8 8 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14" r="1.3" fill="currentColor"/></svg><span>Live</span></a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
