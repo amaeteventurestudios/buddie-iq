@@ -279,8 +279,10 @@ function mountCharts() {
 }
 function keepLayout(inst, series) {
   // Uses getModel(), which is ECharts internal API (checked on the pinned 6.1.0). Re-check after an upgrade.
-  let data; try { data = inst.getModel().getSeriesByIndex(0)?.getData(); } catch { return series; }
+  let data, model; try { model = inst.getModel().getSeriesByIndex(0); data = model?.getData(); } catch { return series; }
   if (!data) return series;
+  // Keep the user's pan and zoom too.
+  if (model.option.zoom != null) series = { ...series, zoom: model.option.zoom, center: model.option.center };
   const at = new Map();
   for (let i = 0; i < data.count(); i++) { const xy = data.getItemLayout(i); if (xy) at.set(data.getId(i), xy); }
   return { ...series, data: series.data.map((n) => { const xy = at.get(n.id); return xy ? { ...n, x: xy[0], y: xy[1] } : n; }) };
@@ -367,6 +369,15 @@ function mapOption(opts = {}) {
     },
     series,
   });
+}
+onChart.graph = (inst) => {
+  inst.on('click', (e) => { if (e.dataType === 'node' && e.data?.id) selectNet(e.data.id); });
+  // A click on empty space closes the panel.
+  inst.getZr().on('click', (e) => { if (!e.target && state.devSel) { state.devSel = null; render(); } });
+};
+function selectNet(id) {
+  state.devSel = id; render();
+  if (window.innerWidth < 1180) document.querySelector('.net-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 onChart.map = onChart.rmap = (inst) => inst.on('click', (e) => { if (e.data && e.data.id) { state.site = e.data.id; state.floor = 1; state.plant = null; location.hash = 'building'; } });
 
@@ -748,6 +759,39 @@ function viewReports() {
 }
 
 // ------------------------------------------------------------------ devices
+function netPanel(id) {
+  const D = state.data;
+  const site = SITES.find((x) => x.id === id);
+  const dev = D.devices.find((x) => x.id === id);
+  const plant = D.plants.find((x) => x.id === id);
+  if (!site && !dev && !plant) return '';
+  const head = (kind, title, sub) => `<div class="card-h net-h"><div><p class="kind">${kind}</p><h2>${title}</h2><span class="sub">${sub}</span></div><button type="button" class="btn sm" data-net-close>Close</button></div>`;
+  const facts = (rows) => `<dl class="facts-l">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const counts = (ps) => { const c = { ok: 0, soon: 0, care: 0 }; ps.forEach((x) => c[status(x)]++); return c; };
+  const list = (ps, title) => !ps.length ? '' : `<p class="net-sub">${title}</p><ul class="net-plants">${ps.slice().sort((a, b) => a.m - b.m).slice(0, 8).map((x) => `<li data-net="${x.id}" tabindex="0" role="button"><span class="net-dot ${status(x)}"></span><span><b>${esc(x.sp.name)}</b><br><span class="muted">${esc(x.room)}, floor ${x.floor}</span></span><span class="r">${pct(x.m)}</span></li>`).join('')}</ul>`;
+  if (site) {
+    const ps = plantsAt(site.id), c = counts(ps), devs = D.devices.filter((x) => x.siteId === site.id);
+    return head('Building', site.name, `${esc(site.area)} · ${site.floors} floor${site.floors > 1 ? 's' : ''}`) + `<div class="card-b">
+      ${facts([['Plants', ps.length], ['Need water now', c.care ? `<span class="pill care">${c.care}</span>` : '0'], ['Water within 24 h', c.soon], ['Healthy', c.ok], ['Hubs and extenders', devs.length], ['Devices online', `${devs.filter((x) => x.lastMin <= 30).length} of ${devs.length}`]])}
+      ${list(ps, 'Driest plants first. Tap one to see it.')}
+      <div class="net-acts"><button type="button" class="btn leaf" data-site="${site.id}">Open this building</button></div></div>`;
+  }
+  if (dev) {
+    const ps = D.plants.filter((x) => x.hubId === dev.id), c = counts(ps), st = siteOf(dev.siteId);
+    return head(dev.kind === 'Hub' ? 'Hub' : 'Extender', dev.id, `${esc(st.name)}, floor ${dev.floor}`) + `<div class="card-b">
+      <p class="muted">${dev.kind === 'Hub' ? 'Plugs into a wall outlet and sends this floor\'s readings to Buddie IQ.' : 'Plugs into a wall outlet and reaches plants too far from the hub.'}</p>
+      ${facts([['Status', dev.lastMin > 30 ? '<span class="pill care">Offline</span>' : '<span class="pill ok">Online</span>'], ['Last heard', `${dev.lastMin} min ago`], ['Connects by', dev.conn], ['Plants it reads', ps.length], ['Need water now', c.care], ['Battery', 'None, plugged in']])}
+      ${list(ps, 'Plants this device reads, driest first.')}
+      <div class="net-acts"><button type="button" class="btn" data-net="${dev.siteId}">See the building</button></div></div>`;
+  }
+  const s = status(plant), hub = D.devices.find((x) => x.id === plant.hubId), st = siteOf(plant.siteId);
+  const dryOn = s === 'care' ? 'Now' : fmtDate(state.t + daysLeft(plant) * DAY, { weekday: 'short', month: 'short', day: 'numeric' });
+  return head('Plant', plant.sp.name, `${esc(st.name)} · ${esc(plant.room)}, floor ${plant.floor}`) + `<div class="card-b">
+    <div class="big-read"><b>${pct(plant.m)}</b><span>soil moisture</span>${pill(s)}</div>
+    ${facts([['Needs water', dryOn], ['Last watered', ago(plant.lastWater)], ['Soil temperature', `${tempF(plant)} °F`], ['Read by', hub ? `<a href="#devices" data-net="${hub.id}">${hub.kind} ${hub.id}</a>` : 'Unknown'], ['Probe', plant.weak ? '<span class="pill soon">Weak signal</span>' : '<span class="pill ok">Online</span>'], ['Battery', 'None needed']])}
+    <div class="net-acts"><button type="button" class="btn leaf" data-net-open="${plant.id}">Show on the floor plan</button></div></div>`;
+}
+
 function viewDevices() {
   const probes = state.data.plants.length;
   const weak = state.data.plants.filter((p) => p.weak).length;
@@ -755,12 +799,14 @@ function viewDevices() {
   for (const s of SITES) nodes.push({ id: s.id, name: s.name, symbolSize: 26, category: 0, itemStyle: { color: C.ink }, label: { show: true } });
   for (const d of state.data.devices) { nodes.push({ id: d.id, name: `${d.kind} ${d.id}`, symbolSize: d.kind === 'Hub' ? 14 : 11, category: d.kind === 'Hub' ? 1 : 2 }); links.push({ source: d.siteId, target: d.id }); }
   for (const p of state.data.plants) { const st = status(p); nodes.push({ id: p.id, name: `${p.sp.name} ${p.id}`, symbolSize: 4.5, category: st === 'care' ? 5 : st === 'soon' ? 4 : 3 }); links.push({ source: p.hubId, target: p.id }); }
+  const selN = nodes.find((n) => n.id === state.devSel);
+  if (selN) { selN.itemStyle = { ...(selN.itemStyle || {}), borderColor: '#fff', borderWidth: 3, shadowBlur: 12, shadowColor: C.leaf }; selN.symbolSize = Math.max(selN.symbolSize * 1.6, 12); }
   const cats = [{ name: 'Site', itemStyle: { color: C.ink } }, { name: 'Hub', itemStyle: { color: C.leaf } }, { name: 'Extender', itemStyle: { color: '#2f8a58' } }, { name: 'Probe, healthy', itemStyle: { color: '#3f8f63' } }, { name: 'Probe, within 24 h', itemStyle: { color: C.blue } }, { name: 'Probe, needs water', itemStyle: { color: C.amber } }];
   const conn = { Cellular: 0, Ethernet: 0, 'Wi-Fi': 0, 'Via hub': 0 }; state.data.devices.forEach((d) => conn[d.conn]++);
   const devCards = state.data.devices.map((d) => {
     const s = siteOf(d.siteId);
     const heard = state.data.plants.filter((p) => p.hubId === d.id).length;
-    return `<li><span class="dv-ic ${d.kind === 'Hub' ? 'hub' : 'ext'}"></span><span class="dv-t"><b>${d.id}</b><span>${s.area}, floor ${d.floor}</span></span><span class="dv-m">${heard} probes<br><span>${d.conn} · ${d.lastMin} min ago</span></span><span class="pill ok">Online</span></li>`;
+    return `<li data-net="${d.id}" tabindex="0" role="button"><span class="dv-ic ${d.kind === 'Hub' ? 'hub' : 'ext'}"></span><span class="dv-t"><b>${d.id}</b><span>${s.area}, floor ${d.floor}</span></span><span class="dv-m">${heard} probes<br><span>${d.conn} · ${d.lastMin} min ago</span></span>${d.lastMin > 30 ? '<span class="pill care">Offline</span>' : '<span class="pill ok">Online</span>'}</li>`;
   }).join('');
   return `<dl class="kpis">
     ${kpi('Probes', probes, '', 'no batteries to change')}
@@ -770,7 +816,7 @@ function viewDevices() {
   </dl>
   <div class="grid-2">
     <section class="card">
-      <div class="card-h"><h2>Your network</h2><span class="sub">Every site, hub, extender and probe. Drag to explore.</span></div>
+      <div class="card-h"><h2>Your network</h2><span class="sub">Every building, hub, extender and plant. Drag or zoom, and tap any dot to see what it is.</span></div>
       ${ec('graph', base({
         tooltip: { trigger: 'item', backgroundColor: '#101715', borderColor: '#24302c', textStyle: { color: C.ink, fontFamily: FONT }, formatter: (p) => p.dataType === 'node' ? p.data.name : '' },
         legend: { bottom: 6, left: 'center', itemWidth: 9, itemHeight: 9, icon: 'circle', textStyle: { color: C.muted, fontSize: 11 }, data: cats.map((c) => c.name) },
@@ -780,8 +826,8 @@ function viewDevices() {
           lineStyle: { color: '#24443a', width: 0.8, opacity: 0.8 }, emphasis: { focus: 'adjacency', lineStyle: { width: 1.6, color: C.leaf } } }],
       }), 'ec-graph')}
     </section>
-    <section class="card">
-      <div class="card-h"><h2>How hubs connect</h2></div>
+    ${state.devSel && netPanel(state.devSel) ? `<section class="card net-panel">${netPanel(state.devSel)}</section>` : `<section class="card">
+      <div class="card-h"><h2>How hubs connect</h2><span class="sub">Tap a hub to see its plants.</span></div>
       ${ec('conn', base({
         tooltip: { trigger: 'item', backgroundColor: '#101715', borderColor: '#24302c', textStyle: { color: C.ink, fontFamily: FONT } },
         legend: { bottom: 4, left: 'center', itemWidth: 9, itemHeight: 9, icon: 'circle', textStyle: { color: C.muted, fontSize: 11.5 } },
@@ -789,7 +835,7 @@ function viewDevices() {
           data: Object.entries(conn).map(([k, v], i) => ({ name: k, value: v, itemStyle: { color: [C.amber, C.leaf, C.blue, '#2f8a58'][i] } })) }],
       }), 'ec-conn')}
       <ul class="dev-list">${devCards}</ul>
-    </section>
+    </section>`}
   </div>`;
 }
 
@@ -1122,6 +1168,12 @@ $view.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#print')) window.print();
+  const nc = e.target.closest('[data-net-close]');
+  if (nc) { state.devSel = null; render(); return; }
+  const no = e.target.closest('[data-net-open]');
+  if (no) { const p = state.data.plants.find((x) => x.id === no.dataset.netOpen); if (p) { state.site = p.siteId; state.floor = p.floor; state.plant = p.id; location.hash = 'building'; } return; }
+  const nn = e.target.closest('[data-net]');
+  if (nn) { e.preventDefault(); selectNet(nn.dataset.net); return; }
   const cb = e.target.closest('[data-cmd]');
   if (cb) { if (!cb.disabled) sendCmd(cb); return; }
   const lp = e.target.closest('[data-live-plant]');
@@ -1130,8 +1182,9 @@ $view.addEventListener('click', (e) => {
     if (p) { live.site = p.site_id; live.plant = p.id; if (state.view !== 'plants') location.hash = 'plants'; else render(); }
   }
 });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.devSel && state.view === 'devices') { state.devSel = null; render(); } });
 $view.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-plant], [data-live-plant]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-plant], [data-live-plant], [data-net]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
 $view.addEventListener('change', (e) => {
   if (e.target.id === 'site-sel') { state.site = e.target.value; state.floor = 1; state.plant = null; render(); }
