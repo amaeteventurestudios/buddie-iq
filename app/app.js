@@ -873,9 +873,9 @@ function liveFrame(body) {
 
 const CMD_NAME = { read_now: 'Check now', identify: 'Blink light', rescan: 'Look for plants', set_interval: 'Change check-in time', get_logs: 'Get hub notes', reboot: 'Restart', probe_read: 'Check plant now', probe_config: 'Change plant settings', probe_forget: 'Remove plant', probe_adopt: 'Move plant' };
 function cmdDone(name, r = {}) {
-  if (name === 'read_now') return `Fresh readings from ${r.readings} plants`;
+  if (name === 'read_now') return r.readings == null ? 'Fresh readings received' : `Fresh readings from ${r.readings} plants`;
   if (name === 'identify') return `The hub light is blinking for ${r.blinking_for_s || 30} seconds`;
-  if (name === 'rescan') return `The hub can reach ${r.probes_in_range} plants`;
+  if (name === 'rescan') return r.probes_in_range == null ? 'The hub looked for plants' : `The hub can reach ${r.probes_in_range} plants`;
   if (name === 'probe_read') return r.moisture == null ? 'Fresh reading received' : `Soil moisture right now: ${Math.round(r.moisture)}%`;
   return 'Done';
 }
@@ -893,7 +893,7 @@ async function sendCmd(btn) {
     else if (r.status === 409) toast('That hub is offline right now, so it cannot answer.');
     else if (!r.ok) toast('That did not work. Please try again.');
     else if (j.state === 'ok') toast(cmdDone(cmd, j.result || {}));
-    else if (j.state === 'error') toast(`The hub could not do that: ${j.error}`);
+    else if (j.state === 'error') toast(`The hub could not do that${j.error ? `: ${j.error}` : '.'}`);
     else toast('Sent. The hub has not answered yet.');
   } catch { toast('Could not reach our servers. Please try again.'); }
   btn.disabled = false; btn.textContent = old;
